@@ -196,7 +196,7 @@ Grain: one row per zip-code prefix, aggregated from 1,000,163 raw rows.
 |---|---|
 | Number of orders | `COUNT(DISTINCT order_id)` from `orders` |
 | Number of customers | `COUNT(DISTINCT customer_unique_id)` |
-| Sales value | `SUM(price)` from `order_items` |
+| Sales value | `SUM(price)` from `order_items`, for orders that are not `canceled` or `unavailable` |
 | Freight | `SUM(freight_value)` from `order_items` |
 | Average review score | `AVG(review_score)` from `order_reviews` |
 | Category label | `product_category_name_english` |

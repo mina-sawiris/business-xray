@@ -109,9 +109,19 @@ The first query is V-20 and returns 99,441. The second is V-15 and returns 0.
 
 ## 5. KPI definitions
 
-1. Total orders: distinct `order_id` in `orders`; state whether canceled and unavailable orders are included.
-2. Gross item value: `SUM(price)` from `order_items`. This is sales value, not profit and not `payment_value`.
-3. Average review score: over reviewed orders only (98,673 of 99,441).
-4. Delivery metrics: `order_status = 'delivered'`, a non-NULL delivery date and `has_timestamp_issue = False`.
-5. Trend charts: 2017-01 to 2018-08.
-6. Customers: `customer_unique_id`.
+| KPI | Definition | Value |
+|---|---|---:|
+| Total orders | `COUNT(DISTINCT order_id)` in `orders`, all statuses | 99,441 |
+| Sales order | Order with at least one item and status other than `canceled` or `unavailable` | 98,199 |
+| Gross item value | `SUM(price)` over sales orders; freight excluded; not profit and not `payment_value` | 13,494,400.74 BRL |
+| Average order value | Gross item value divided by sales orders | 137.42 BRL |
+| Average review score | `AVG(review_score)` over reviewed orders (98,673 of 99,441) | 4.09 |
+| Late delivery rate | Delivered orders with a customer delivery date whose delivery date is after the estimated date (dates compared, not times) | 6.77% |
+| Average delivery days | Delivered orders, excluding `has_timestamp_issue = True` | 12.62 days |
+
+Notes:
+
+1. `SUM(price)` over all items is 13,591,643.70 BRL; the difference of 97,242.96 BRL comes from 467 orders that have items but are `canceled` or `unavailable`.
+2. The late delivery rate is 6.84% when orders with `has_timestamp_issue = True` are also excluded.
+3. Trend charts use 2017-01 to 2018-08.
+4. Customers are counted with `customer_unique_id`.
