@@ -33,6 +33,7 @@ def run_checks() -> list[tuple[str, str, str]]:
 
     # 2. Orphan foreign keys (constraints should already guarantee 0)
     orphans = {
+        "products -> categories": "SELECT COUNT(*) FROM products p LEFT JOIN product_category_translation t USING(product_category_name) WHERE t.product_category_name IS NULL",
         "orders -> customers": "SELECT COUNT(*) FROM orders o LEFT JOIN customers c USING(customer_id) WHERE c.customer_id IS NULL",
         "items -> orders": "SELECT COUNT(*) FROM order_items i LEFT JOIN orders o USING(order_id) WHERE o.order_id IS NULL",
         "items -> products": "SELECT COUNT(*) FROM order_items i LEFT JOIN products p USING(product_id) WHERE p.product_id IS NULL",
@@ -46,7 +47,7 @@ def run_checks() -> list[tuple[str, str, str]]:
 
     # 3. Join fan-out safety: one review per order?
     dup = int(_scalar("SELECT COUNT(*) FROM (SELECT order_id FROM order_reviews GROUP BY order_id HAVING COUNT(*) > 1) t"))
-    add("PASS" if dup == 0 else "WARN", "one review per order",
+    add("PASS" if dup == 0 else "FAIL", "one review per order",
         f"{dup} orders have >1 review (aggregate reviews per order before joining)")
 
     # 4. Joining items to orders must not change the sum of prices

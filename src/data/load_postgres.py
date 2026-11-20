@@ -9,7 +9,7 @@ import csv
 import sys
 from pathlib import Path
 
-from src.db.connection import get_psycopg_connection, run_sql_file
+from src.db.connection import get_psycopg_connection
 
 ROOT = Path(__file__).resolve().parents[2]
 PROCESSED = ROOT / "data" / "processed"
@@ -51,16 +51,15 @@ def main() -> int:
         print(f"Missing files in {PROCESSED}: {missing}")
         return 1
 
-    if not args.no_schema:
-        print("Creating schema ...")
-        run_sql_file(SCHEMA)
-
     conn = get_psycopg_connection()
     try:
         with conn, conn.cursor() as cur:  # one transaction: all or nothing
             if args.no_schema:
                 names = ", ".join(t for t, _ in LOAD_ORDER)
                 cur.execute(f"TRUNCATE {names} CASCADE")
+            else:
+                print("Creating schema ...")
+                cur.execute(SCHEMA.read_text(encoding="utf-8"))
             for table, fname in LOAD_ORDER:
                 n = load_table(cur, table, PROCESSED / fname)
                 print(f"  {table:<30} {n:>9,} rows")
