@@ -1,28 +1,68 @@
-from fastapi import FastAPI
+from datetime import date
+from typing import Annotated
+
+from fastapi import FastAPI, Query
 from src.db.connection import run_query
 
 app = FastAPI(title="Business X-Ray")
+PurchaseYear = Annotated[int | None, Query(ge=1, le=9998)]
+
+
+def purchase_filter(year):
+    if year is None:
+        return "TRUE", {}
+    return (
+        "order_purchase_timestamp >= :start AND order_purchase_timestamp < :stop",
+        {"start": date(year, 1, 1), "stop": date(year + 1, 1, 1)},
+    )
+
+
+@app.get("/api/years")
+def get_years():
+    years = run_query("""
+        SELECT DISTINCT TO_CHAR(order_purchase_timestamp, 'YYYY') AS year
+        FROM orders WHERE order_purchase_timestamp IS NOT NULL
+        ORDER BY year DESC
+    """)
+    return years["year"].tolist()
 
 
 @app.get("/api/overview")
-def get_overview():
-    result = run_query("""
-        SELECT
-            (SELECT COUNT(*) FROM orders) AS total_orders,
-            (SELECT AVG(review_score) FROM order_reviews) AS avg_review_score
-    """)
-    return result.to_dict(orient="records")[0]
+def get_overview(year: PurchaseYear = None):
+    condition, params = purchase_filter(year)
+    result = run_query(f"""
+        SELECT COUNT(*) AS total_orders, AVG(review_score) AS avg_review_score,
+               COUNT(delay_days) AS eligible_orders,
+               COUNT(*) FILTER (WHERE delay_days <= 0) AS on_time_orders
+        FROM order_metrics WHERE {condition}
+    """, params)
+    summary = result.to_dict(orient="records")[0]
+    eligible = summary["eligible_orders"]
+    summary["on_time_rate"] = summary["on_time_orders"] / eligible if eligible else None
+    return summary
 
 
 @app.get("/api/orders/monthly")
-def get_monthly_orders():
-    result = run_query("""
-        SELECT
-            TO_CHAR(order_purchase_timestamp, 'YYYY-MM') AS month,
-            COUNT(*) AS total_orders
+def get_monthly_orders(year: PurchaseYear = None):
+    condition, params = purchase_filter(year)
+    result = run_query(f"""
+        SELECT TO_CHAR(order_purchase_timestamp, 'YYYY-MM') AS month,
+               COUNT(*) AS total_orders
         FROM orders
-        WHERE order_purchase_timestamp IS NOT NULL
-        GROUP BY 1
-        ORDER BY 1
-    """)
+        WHERE order_purchase_timestamp IS NOT NULL AND {condition}
+        GROUP BY 1 ORDER BY 1
+    """, params)
+    return result.to_dict(orient="records")
+
+
+@app.get("/api/reviews/by-delivery")
+def reviews_by_delivery(year: PurchaseYear = None):
+    condition, params = purchase_filter(year)
+    result = run_query(f"""
+        SELECT CASE WHEN delay_days <= 0 THEN 'on_time' ELSE 'late' END AS delivery,
+               AVG(review_score) AS avg_score, COUNT(*) AS reviewed_orders
+        FROM order_metrics
+        WHERE delay_days IS NOT NULL AND review_score IS NOT NULL AND {condition}
+        GROUP BY 1 ORDER BY 1 DESC
+    """, params)
     return result.to_dict(orient="records")
