@@ -27,3 +27,29 @@ select { padding: 8px 12px; font: inherit; color: inherit; border: 1px solid #aa
   .comparison { grid-template-columns: 1fr auto; gap: 5px; }
   .track { grid-column: 1 / -1; grid-row: 2; }
 }
+main { max-width: 1320px; }
+header { border-bottom: 2px solid #183f43; padding-bottom: 20px; }
+.brand { color: #166c63; font-weight: 750; }
+.cards section { border-top: 3px solid #358a7e; }
+.cards b { font-size: clamp(1.75rem, 3vw, 2.65rem); letter-spacing: -.045em; }
+.charts { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; }
+.panel { min-width: 0; }
+.trend { display: flex; gap: 2px; height: 150px; margin-top: 20px; border-bottom: 1px solid #aabcb8; }
+.trend button { display: flex; align-items: flex-end; justify-content: center; flex: 1; min-width: 0; background: transparent; border: 0; padding: 0; cursor: pointer; }
+.trend button i { background: #78afa4; width: 85%; min-height: 1px; border-radius: 3px 3px 0 0; }
+.trend button[aria-pressed="true"] i { background: #12675f; }
+.axis, .sectionHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.axis, small { font-size: .8rem; color: #50676b; }
+.sectionHead { flex-wrap: wrap; margin-bottom: 6px; }
+.sectionHead label { font-size: .85rem; }
+.panel .finding { margin-top: 16px; border-left: 3px solid #bc713b; padding: 8px 12px; background: #faf5eb; color: #563f26; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: 9px 12px; text-align: right; border-bottom: 1px solid #d9e3e0; white-space: nowrap; }
+th:first-child { text-align: left; }
+thead { color: #496366; background: #eef4f2; font-size: .85rem; }
+tbody th { text-transform: capitalize; font-weight: 550; }
+.quotes { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(220px,100%),1fr)); gap: 16px; margin-top: 15px; }
+.quotes article { background: #f4f7f6; border-radius: 8px; padding: 14px; }
+.quotes small { display: block; }
+blockquote { margin: 10px 0 0; overflow-wrap: anywhere; font-family: Georgia,serif; }
+@media(max-width: 850px) { .charts { grid-template-columns: 1fr; gap: 0; } }

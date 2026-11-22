@@ -11,27 +11,34 @@ async function read(path, signal) {
 }
 
 function MonthlyOrders({ months }) {
+  const [activeMonth, setActiveMonth] = useState(null)
+  const active = months.find(row => row.month === activeMonth) ?? months.at(-1)
   const peak = Math.max(1, ...months.map(row => row.total_orders))
   return (
     <section className="panel">
       <h2>Monthly orders</h2>
-      {months.length ? (
-        <div className="scroll" role="region" aria-label="Monthly order counts" tabIndex={0}>
-          <div className="columns">
-            {months.map(({ month, total_orders }) => (
-              <div className="column" key={month}>
-                <div className="plot"><i style={{ height: (total_orders / peak * 100) + '%' }} /></div>
-                <span>{month}</span><strong>{number.format(total_orders)}</strong>
-              </div>
-            ))}
-          </div>
+      {active ? <>
+        <p aria-live="polite">{active.month} · {number.format(active.total_orders)} orders</p>
+        <div className="trend" role="group" aria-label="Select a month to see its order count">
+          {months.map(row => (
+            <button key={row.month} type="button" aria-pressed={row.month === active.month}
+              aria-label={row.month + ', ' + number.format(row.total_orders) + ' orders'}
+              onMouseEnter={() => setActiveMonth(row.month)} onFocus={() => setActiveMonth(row.month)}
+              onClick={() => setActiveMonth(row.month)}>
+              <i style={{ height: (100 * row.total_orders / peak) + '%' }} />
+            </button>
+          ))}
         </div>
-      ) : <p>No orders in this period.</p>}
+        <div className="axis"><span>{months[0].month}</span><span>{months.at(-1).month}</span></div>
+      </> : <p>No orders in this period.</p>}
     </section>
   )
 }
 
 function DeliveryReviews({ reviews }) {
+  const onTime = reviews.find(row => row.delivery === 'on_time')
+  const late = reviews.find(row => row.delivery === 'late')
+  const gap = onTime && late ? onTime.avg_score - late.avg_score : null
   return (
     <section className="panel">
       <h2>Customer ratings by delivery</h2>
@@ -50,6 +57,52 @@ function DeliveryReviews({ reviews }) {
           </div>
         )
       })}
+      {gap != null && <p className="finding">Late deliveries averaged <strong>{Math.abs(gap).toFixed(2)} points {gap >= 0 ? 'lower' : 'higher'}</strong> than on-time deliveries.</p>}
+    </section>
+  )
+}
+
+function CategoryTable({ rows }) {
+  const [sort, setSort] = useState('orders')
+  const rate = row => row.eligible_orders ? row.late_orders / row.eligible_orders : null
+  const sorted = [...rows].sort((a, b) => {
+    if (sort === 'late') return (rate(b) ?? -1) - (rate(a) ?? -1)
+    if (sort === 'score') return (a.avg_score ?? Infinity) - (b.avg_score ?? Infinity)
+    return b.orders - a.orders
+  })
+  return (
+    <section className="panel">
+      <div className="sectionHead"><h2>Category performance</h2>
+        <label>Sort by<select value={sort} onChange={event => setSort(event.target.value)}>
+          <option value="orders">Most orders</option><option value="late">Highest late rate</option>
+          <option value="score">Lowest rating</option>
+        </select></label>
+      </div>
+      <p>Top 10 categories by order count. An order can appear in more than one category.</p>
+      {rows.length ? <div className="scroll"><table>
+        <thead><tr><th scope="col">Product category</th><th scope="col">Orders</th>
+          <th scope="col">Late deliveries</th><th scope="col">Avg. rating</th></tr></thead>
+        <tbody>{sorted.map(row => <tr key={row.category}>
+          <th scope="row">{row.category.replaceAll('_', ' ')}</th>
+          <td>{number.format(row.orders)}</td><td>{rate(row) == null ? '—' : percent.format(rate(row))}</td>
+          <td>{score(row.avg_score)}</td></tr>)}</tbody>
+      </table></div> : <p>No categories for this period.</p>}
+    </section>
+  )
+}
+
+function ReviewExamples({ rows }) {
+  return (
+    <section className="panel">
+      <h2>Reviews from late deliveries</h2>
+      <p>Latest written reviews in the selected period, shown in the original Portuguese.</p>
+      <div className="quotes">{rows.map((row, index) => (
+        <article key={index}><strong>{row.review_score} / 5</strong>
+          <small>{row.month} · {row.delay_days} {row.delay_days === 1 ? 'day' : 'days'} late</small>
+          <blockquote lang="pt-BR">{row.excerpt}{row.excerpt.length === 240 ? '…' : ''}</blockquote>
+        </article>
+      ))}</div>
+      {!rows.length && <p>No written reviews from late deliveries for this period.</p>}
     </section>
   )
 }
@@ -60,10 +113,10 @@ function Dashboard({ year }) {
   useEffect(() => {
     const controller = new AbortController()
     const query = year ? '?year=' + year : ''
-    Promise.all(['/api/overview', '/api/orders/monthly', '/api/reviews/by-delivery']
+    Promise.all(['/api/overview', '/api/orders/monthly', '/api/reviews/by-delivery', '/api/categories/performance', '/api/reviews/examples']
       .map(path => read(path + query, controller.signal)))
-      .then(([overview, months, reviews]) => {
-        if (!controller.signal.aborted) setData({ overview, months, reviews })
+      .then(([overview, months, reviews, categories, examples]) => {
+        if (!controller.signal.aborted) setData({ overview, months, reviews, categories, examples })
       })
       .catch(() => { if (!controller.signal.aborted) setError(true) })
     return () => controller.abort()
@@ -71,7 +124,7 @@ function Dashboard({ year }) {
 
   if (error) return <p role="alert">Could not load this period. Refresh to retry.</p>
   if (!data) return <p role="status">Loading dashboard…</p>
-  const { overview, months, reviews } = data
+  const { overview, months, reviews, categories, examples } = data
   return (
     <>
       <div className="cards">
@@ -82,8 +135,10 @@ function Dashboard({ year }) {
           <p>{number.format(overview.on_time_orders)} of {number.format(overview.eligible_orders)} eligible deliveries</p>
         </section>
       </div>
-      <MonthlyOrders months={months} />
-      <DeliveryReviews reviews={reviews} />
+      <div className="charts"><MonthlyOrders months={months} />
+        <DeliveryReviews reviews={reviews} /></div>
+      <CategoryTable rows={categories} />
+      <ReviewExamples rows={examples} />
     </>
   )
 }
@@ -100,7 +155,7 @@ export default function App() {
   }, [])
   return (
     <main>
-      <header><h1>Business X-Ray</h1>
+      <header><div><p className="brand">Business X-Ray</p><h1>Commerce overview</h1></div>
         <label>Purchase year
           <select value={year} onChange={event => setYear(event.target.value)}>
             <option value="">All years</option>

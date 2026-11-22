@@ -66,3 +66,36 @@ def reviews_by_delivery(year: PurchaseYear = None):
         GROUP BY 1 ORDER BY 1 DESC
     """, params)
     return result.to_dict(orient="records")
+
+
+@app.get("/api/categories/performance")
+def category_performance(year: PurchaseYear = None):
+    condition, params = purchase_filter(year)
+    result = run_query(f"""
+        WITH category_orders AS (
+            SELECT DISTINCT i.order_id,
+                   COALESCE(p.product_category_name_english, p.product_category_name) AS category
+            FROM order_items i JOIN products p USING (product_id)
+        )
+        SELECT category, COUNT(*) AS orders, COUNT(delay_days) AS eligible_orders,
+               COUNT(*) FILTER (WHERE delay_days > 0) AS late_orders,
+               AVG(review_score) AS avg_score
+        FROM category_orders JOIN order_metrics USING (order_id)
+        WHERE {condition}
+        GROUP BY category ORDER BY orders DESC, category LIMIT 10
+    """, params)
+    return result.astype(object).where(result.notna(), None).to_dict(orient="records")
+
+
+@app.get("/api/reviews/examples")
+def review_examples(year: PurchaseYear = None):
+    condition, params = purchase_filter(year)
+    result = run_query(f"""
+        SELECT TO_CHAR(order_purchase_timestamp, 'YYYY-MM') AS month,
+               m.review_score, delay_days, SUBSTR(r.review_comment_message, 1, 240) AS excerpt
+        FROM order_metrics m JOIN order_reviews r USING (order_id)
+        WHERE delay_days > 0 AND m.review_score IS NOT NULL
+              AND TRIM(r.review_comment_message) <> '' AND {condition}
+        ORDER BY order_purchase_timestamp DESC, m.order_id LIMIT 3
+    """, params)
+    return result.to_dict(orient="records")
