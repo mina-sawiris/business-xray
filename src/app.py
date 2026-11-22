@@ -6,8 +6,12 @@ app = FastAPI(title="Business X-Ray")
 
 @app.get("/api/overview")
 def get_overview():
-    result = run_query("SELECT COUNT(*) AS total_orders FROM orders")
-    return {"total_orders": int(result.at[0, "total_orders"])}
+    result = run_query("""
+        SELECT
+            (SELECT COUNT(*) FROM orders) AS total_orders,
+            (SELECT AVG(review_score) FROM order_reviews) AS avg_review_score
+    """)
+    return result.to_dict(orient="records")[0]
 
 
 @app.get("/api/orders/monthly")
