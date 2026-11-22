@@ -5,7 +5,10 @@ from typing import Annotated
 from fastapi import FastAPI, Query
 from fastapi.staticfiles import StaticFiles
 
-from src.db.connection import run_query
+if __package__:
+    from .db.connection import run_query
+else:  # Vercel starts app:app from the src service root.
+    from db.connection import run_query
 
 app = FastAPI(title="Business X-Ray")
 PurchaseYear = Annotated[int | None, Query(ge=1, le=9998)]
