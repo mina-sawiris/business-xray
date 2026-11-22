@@ -6,7 +6,8 @@ from pathlib import Path
 import pandas as pd
 import psycopg2
 from dotenv import load_dotenv
-from sqlalchemy import create_engine, text
+from sqlalchemy import URL, create_engine, text
+from sqlalchemy.engine import make_url
 
 ROOT = Path(__file__).resolve().parents[2]
 load_dotenv(ROOT / ".env")
@@ -30,8 +31,13 @@ def get_psycopg_connection():
 @lru_cache(maxsize=1)
 def get_engine():
     """SQLAlchemy engine (used by pandas / Streamlit)."""
-    c = _cfg()
-    url = f"postgresql+psycopg2://{c['user']}:{c['password']}@{c['host']}:{c['port']}/{c['dbname']}"
+    url = os.getenv("DATABASE_URL")
+    if url:
+        url = make_url(url).set(drivername="postgresql+psycopg2")
+    else:
+        c = _cfg()
+        url = URL.create("postgresql+psycopg2", username=c["user"], password=c["password"],
+                         host=c["host"], port=int(c["port"]), database=c["dbname"])
     return create_engine(url, pool_pre_ping=True)
 
 

@@ -1,0 +1,110 @@
+from datetime import date
+from pathlib import Path
+from typing import Annotated
+
+from fastapi import FastAPI, Query
+from fastapi.staticfiles import StaticFiles
+
+from src.db.connection import run_query
+
+app = FastAPI(title="Business X-Ray")
+PurchaseYear = Annotated[int | None, Query(ge=1, le=9998)]
+
+
+def purchase_filter(year):
+    if year is None:
+        return "TRUE", {}
+    return (
+        "order_purchase_timestamp >= :start AND order_purchase_timestamp < :stop",
+        {"start": date(year, 1, 1), "stop": date(year + 1, 1, 1)},
+    )
+
+
+@app.get("/api/years")
+def get_years():
+    years = run_query("""
+        SELECT DISTINCT TO_CHAR(order_purchase_timestamp, 'YYYY') AS year
+        FROM orders WHERE order_purchase_timestamp IS NOT NULL
+        ORDER BY year DESC
+    """)
+    return years["year"].tolist()
+
+
+@app.get("/api/overview")
+def get_overview(year: PurchaseYear = None):
+    condition, params = purchase_filter(year)
+    result = run_query(f"""
+        SELECT COUNT(*) AS total_orders, AVG(review_score) AS avg_review_score,
+               COUNT(delay_days) AS eligible_orders,
+               COUNT(*) FILTER (WHERE delay_days <= 0) AS on_time_orders
+        FROM order_metrics WHERE {condition}
+    """, params)
+    summary = result.to_dict(orient="records")[0]
+    eligible = summary["eligible_orders"]
+    summary["on_time_rate"] = summary["on_time_orders"] / eligible if eligible else None
+    return summary
+
+
+@app.get("/api/orders/monthly")
+def get_monthly_orders(year: PurchaseYear = None):
+    condition, params = purchase_filter(year)
+    result = run_query(f"""
+        SELECT TO_CHAR(order_purchase_timestamp, 'YYYY-MM') AS month,
+               COUNT(*) AS total_orders
+        FROM orders
+        WHERE order_purchase_timestamp IS NOT NULL AND {condition}
+        GROUP BY 1 ORDER BY 1
+    """, params)
+    return result.to_dict(orient="records")
+
+
+@app.get("/api/reviews/by-delivery")
+def reviews_by_delivery(year: PurchaseYear = None):
+    condition, params = purchase_filter(year)
+    result = run_query(f"""
+        SELECT CASE WHEN delay_days <= 0 THEN 'on_time' ELSE 'late' END AS delivery,
+               AVG(review_score) AS avg_score, COUNT(*) AS reviewed_orders
+        FROM order_metrics
+        WHERE delay_days IS NOT NULL AND review_score IS NOT NULL AND {condition}
+        GROUP BY 1 ORDER BY 1 DESC
+    """, params)
+    return result.to_dict(orient="records")
+
+
+@app.get("/api/categories/performance")
+def category_performance(year: PurchaseYear = None):
+    condition, params = purchase_filter(year)
+    result = run_query(f"""
+        WITH category_orders AS (
+            SELECT DISTINCT i.order_id,
+                   COALESCE(p.product_category_name_english, p.product_category_name) AS category
+            FROM order_items i JOIN products p USING (product_id)
+        )
+        SELECT category, COUNT(*) AS orders, COUNT(delay_days) AS eligible_orders,
+               COUNT(*) FILTER (WHERE delay_days > 0) AS late_orders,
+               AVG(review_score) AS avg_score
+        FROM category_orders JOIN order_metrics USING (order_id)
+        WHERE {condition}
+        GROUP BY category ORDER BY orders DESC, category LIMIT 10
+    """, params)
+    return result.astype(object).where(result.notna(), None).to_dict(orient="records")
+
+
+@app.get("/api/reviews/examples")
+def review_examples(year: PurchaseYear = None):
+    condition, params = purchase_filter(year)
+    result = run_query(f"""
+        SELECT TO_CHAR(order_purchase_timestamp, 'YYYY-MM') AS month,
+               m.review_score, delay_days, SUBSTR(r.review_comment_message, 1, 240) AS excerpt
+        FROM order_metrics m JOIN order_reviews r USING (order_id)
+        WHERE delay_days > 0 AND m.review_score IS NOT NULL
+              AND TRIM(r.review_comment_message) <> '' AND {condition}
+        ORDER BY order_purchase_timestamp DESC, m.order_id LIMIT 3
+    """, params)
+    return result.to_dict(orient="records")
+
+
+# Vite serves the UI during development. Render serves its production build here.
+frontend_dist = Path(__file__).resolve().parents[1] / "frontend" / "dist"
+if frontend_dist.is_dir():
+    app.mount("/", StaticFiles(directory=frontend_dist, html=True), name="dashboard")

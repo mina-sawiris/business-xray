@@ -1,0 +1,170 @@
+import { useEffect, useState } from 'react'
+
+const number = new Intl.NumberFormat('en-US')
+const percent = new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 2 })
+const score = value => value == null ? '—' : value.toFixed(2) + ' / 5'
+
+async function read(path, signal) {
+  const response = await fetch(path, { signal })
+  if (!response.ok) throw new Error('Could not load dashboard')
+  return response.json()
+}
+
+function MonthlyOrders({ months }) {
+  const [activeMonth, setActiveMonth] = useState(null)
+  const active = months.find(row => row.month === activeMonth) ?? months.at(-1)
+  const peak = Math.max(1, ...months.map(row => row.total_orders))
+  return (
+    <section className="panel">
+      <h2>Monthly orders</h2>
+      {active ? <>
+        <p aria-live="polite">{active.month} · {number.format(active.total_orders)} orders</p>
+        <div className="trend" role="group" aria-label="Select a month to see its order count">
+          {months.map(row => (
+            <button key={row.month} type="button" aria-pressed={row.month === active.month}
+              aria-label={row.month + ', ' + number.format(row.total_orders) + ' orders'}
+              onMouseEnter={() => setActiveMonth(row.month)} onFocus={() => setActiveMonth(row.month)}
+              onClick={() => setActiveMonth(row.month)}>
+              <i style={{ height: (100 * row.total_orders / peak) + '%' }} />
+            </button>
+          ))}
+        </div>
+        <div className="axis"><span>{months[0].month}</span><span>{months.at(-1).month}</span></div>
+      </> : <p>No orders in this period.</p>}
+    </section>
+  )
+}
+
+function DeliveryReviews({ reviews }) {
+  const onTime = reviews.find(row => row.delivery === 'on_time')
+  const late = reviews.find(row => row.delivery === 'late')
+  const gap = onTime && late ? onTime.avg_score - late.avg_score : null
+  return (
+    <section className="panel">
+      <h2>Customer ratings by delivery</h2>
+      <p>Average score out of 5 for reviewed deliveries.</p>
+      {['on_time', 'late'].map(group => {
+        const row = reviews.find(item => item.delivery === group)
+        return (
+          <div className="comparison" key={group}>
+            <div><strong>{group === 'late' ? 'Late' : 'On time or early'}</strong>
+              <span>{number.format(row?.reviewed_orders ?? 0)} reviewed orders</span>
+            </div>
+            <div className="track" aria-hidden="true">
+              <i className={group} style={{ width: ((row?.avg_score ?? 0) * 20) + '%' }} />
+            </div>
+            <b>{score(row?.avg_score)}</b>
+          </div>
+        )
+      })}
+      {gap != null && <p className="finding">Late deliveries averaged <strong>{Math.abs(gap).toFixed(2)} points {gap >= 0 ? 'lower' : 'higher'}</strong> than on-time deliveries.</p>}
+    </section>
+  )
+}
+
+function CategoryTable({ rows }) {
+  const [sort, setSort] = useState('orders')
+  const rate = row => row.eligible_orders ? row.late_orders / row.eligible_orders : null
+  const sorted = [...rows].sort((a, b) => {
+    if (sort === 'late') return (rate(b) ?? -1) - (rate(a) ?? -1)
+    if (sort === 'score') return (a.avg_score ?? Infinity) - (b.avg_score ?? Infinity)
+    return b.orders - a.orders
+  })
+  return (
+    <section className="panel">
+      <div className="sectionHead"><h2>Category performance</h2>
+        <label>Sort by<select value={sort} onChange={event => setSort(event.target.value)}>
+          <option value="orders">Most orders</option><option value="late">Highest late rate</option>
+          <option value="score">Lowest rating</option>
+        </select></label>
+      </div>
+      <p>Top 10 categories by order count. An order can appear in more than one category.</p>
+      {rows.length ? <div className="scroll"><table>
+        <thead><tr><th scope="col">Product category</th><th scope="col">Orders</th>
+          <th scope="col">Late deliveries</th><th scope="col">Avg. rating</th></tr></thead>
+        <tbody>{sorted.map(row => <tr key={row.category}>
+          <th scope="row">{row.category.replaceAll('_', ' ')}</th>
+          <td>{number.format(row.orders)}</td><td>{rate(row) == null ? '—' : percent.format(rate(row))}</td>
+          <td>{score(row.avg_score)}</td></tr>)}</tbody>
+      </table></div> : <p>No categories for this period.</p>}
+    </section>
+  )
+}
+
+function ReviewExamples({ rows }) {
+  return (
+    <section className="panel">
+      <h2>Reviews from late deliveries</h2>
+      <p>Latest written reviews in the selected period, shown in the original Portuguese.</p>
+      <div className="quotes">{rows.map((row, index) => (
+        <article key={index}><strong>{row.review_score} / 5</strong>
+          <small>{row.month} · {row.delay_days} {row.delay_days === 1 ? 'day' : 'days'} late</small>
+          <blockquote lang="pt-BR">{row.excerpt}{row.excerpt.length === 240 ? '…' : ''}</blockquote>
+        </article>
+      ))}</div>
+      {!rows.length && <p>No written reviews from late deliveries for this period.</p>}
+    </section>
+  )
+}
+
+function Dashboard({ year }) {
+  const [data, setData] = useState(null)
+  const [error, setError] = useState(false)
+  useEffect(() => {
+    const controller = new AbortController()
+    const query = year ? '?year=' + year : ''
+    Promise.all(['/api/overview', '/api/orders/monthly', '/api/reviews/by-delivery', '/api/categories/performance', '/api/reviews/examples']
+      .map(path => read(path + query, controller.signal)))
+      .then(([overview, months, reviews, categories, examples]) => {
+        if (!controller.signal.aborted) setData({ overview, months, reviews, categories, examples })
+      })
+      .catch(() => { if (!controller.signal.aborted) setError(true) })
+    return () => controller.abort()
+  }, [year])
+
+  if (error) return <p role="alert">Could not load this period. Refresh to retry.</p>
+  if (!data) return <p role="status">Loading dashboard…</p>
+  const { overview, months, reviews, categories, examples } = data
+  return (
+    <>
+      <div className="cards">
+        <section><h2>Total Orders</h2><b>{number.format(overview.total_orders)}</b></section>
+        <section><h2>Average Review Score</h2><b>{score(overview.avg_review_score)}</b></section>
+        <section><h2>On-Time Delivery Rate</h2>
+          <b>{overview.on_time_rate == null ? '—' : percent.format(overview.on_time_rate)}</b>
+          <p>{number.format(overview.on_time_orders)} of {number.format(overview.eligible_orders)} eligible deliveries</p>
+        </section>
+      </div>
+      <div className="charts"><MonthlyOrders months={months} />
+        <DeliveryReviews reviews={reviews} /></div>
+      <CategoryTable rows={categories} />
+      <ReviewExamples rows={examples} />
+    </>
+  )
+}
+
+export default function App() {
+  const [year, setYear] = useState('')
+  const [years, setYears] = useState([])
+  const [yearError, setYearError] = useState(false)
+  useEffect(() => {
+    const controller = new AbortController()
+    read('/api/years', controller.signal).then(setYears)
+      .catch(() => { if (!controller.signal.aborted) setYearError(true) })
+    return () => controller.abort()
+  }, [])
+  return (
+    <main>
+      <header><div><p className="brand">Business X-Ray</p><h1>Commerce overview</h1></div>
+        <label>Purchase year
+          <select value={year} onChange={event => setYear(event.target.value)}>
+            <option value="">All years</option>
+            {years.map(value => <option key={value} value={value}>{value}</option>)}
+          </select>
+        </label>
+      </header>
+      {yearError && <p role="alert">Year options could not be loaded. Refresh to retry.</p>}
+      <Dashboard key={year} year={year} />
+    </main>
+  )
+}
