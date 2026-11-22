@@ -1,7 +1,10 @@
 from datetime import date
+from pathlib import Path
 from typing import Annotated
 
 from fastapi import FastAPI, Query
+from fastapi.staticfiles import StaticFiles
+
 from src.db.connection import run_query
 
 app = FastAPI(title="Business X-Ray")
@@ -99,3 +102,9 @@ def review_examples(year: PurchaseYear = None):
         ORDER BY order_purchase_timestamp DESC, m.order_id LIMIT 3
     """, params)
     return result.to_dict(orient="records")
+
+
+# Vite serves the UI during development. Render serves its production build here.
+frontend_dist = Path(__file__).resolve().parents[1] / "frontend" / "dist"
+if frontend_dist.is_dir():
+    app.mount("/", StaticFiles(directory=frontend_dist, html=True), name="dashboard")

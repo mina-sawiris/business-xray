@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: business-xray
+    runtime: python
+    plan: free
+    branch: mina-stage-1
+    buildCommand: pip install -r requirements-web.txt && npm --prefix frontend ci --include=dev --include=optional && npm --prefix frontend run build
+    startCommand: uvicorn src.app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: PYTHON_VERSION
+        value: "3.12.12"
+      - key: DATABASE_URL
+        sync: false
