@@ -1,0 +1,129 @@
+sample_id,review_id,order_id,title_en,comment_en,label,notes,comment_pt
+S001,fbb1e7945a9fd6b5c3cca63c9382a972,a562dc4f82a34303219d36cffb2cdd2c,,The problem wouldn't be the store but the delivery of the product. It's about to be a month and my watch hasn't arrived! I'm really upset 👎🏻,,,O problema não seria a loja mas sim a entrega do produto. Tá pra completar um mês e meu relógio não chegou! Estou bem chateada 👎🏻
+S002,6bc7d7ca18e817c62eba3fbb2adc5ad0,baa1cc285dc359539824dcc3d6799044,Counterfeit product,My product came counterfeit. Step 2 of the progressive device came broken.,,,O meu produto veio falsificado . o passo 2 da progressiva veio quebrado .
+S003,8cd7482e848314b902470678ed4d8c7a,6311e2bf4ff2a50d88a27f8178ed0282,,This order number has been canceled.,,,este número do pedido foi cancelado.
+S004,a161c704cfc720444aa3a4492f2fb4f8,17784b9fbb37fb0bdc230d8ed6f6b355,,"I ordered 6 sets of pendants and you only delivered 6 units, this was neither my order nor my payment.",,,Eu pedi 6 trios de pendentes e vcs só M entregaram 6 unidades este não foi meu pedido nem meu pagamento
+S005,ce87bdee1cedddc6bb045ccc39deb75f,ba3f824b4ebed08a7a4bf92937017703,,"Excellent delivery. 
+Mt before the scheduled deadline.",,,"Entrega excelente.
+Mt antes do prazo previsto."
+S006,fb79d294502d921d9205592e9426ae24,995c8dd1005727eb106998aab214e941,,"Excellent transaction, the product arrived more than 10 days before the deadline, intact, perfect, with usage instructions. I highly recommend.",,,"Excelente transação o produto chegou mais de 10 dias antes do prazo, intacto, perfeito, com instruções de uso. Super recomendo."
+S007,4a0ccd0d9b2ee10e674eb7d48e2a5fed,4a444b385541349263bc8ab5a26a54c4,,"Merchandise never arrived!! 
+I want my money back.",,,"Mercadoria não chegou!!
+Quero meu dinheiro de volta."
+S008,b8eb7e24f827ffab134707c0d179e4c3,681c82d8dee3250b148aaabdd68a59ff,,"All right, product up to standard.",,,"tudo certo, produto dentro do padrao."
+S009,f90c0da703b7d85548121b4351f41056,ff3d19da0194cd44460fbb6fbf4ed7b3,low-quality product,a very low-quality product without conditions,,,um produto de muita baixa qualidade sem condições
+S010,dac06c9e1b53d0b3953493e344ca1261,e7dce62b3a446895d10cfb513a4eed68,,"And well, it's not original and not all buttons work",,,E bom mais não é original e não funciona todos os botões
+S011,871f10efee03617de5efc5cc58f54770,a17a8c999619b6b4a7aec9d534cd56f2,Lack of cable,"The charger came without the power cable. 
+As for delivery, okay",,,"O carregador veio sem o cabo de energia.
+Quanto a entrega, ok"
+S012,76c345bc9d8f28212b949165d5cd4bfc,a844daee74fb53c1529f299ffef7444f,,Practicality and minimalism.,,,Praticidade e minimalismo.
+S013,86e2fa8139ae40d203b6a7b3222fe34d,10dc93d46a5261c20478b850f3c240a6,Delay in delivery,There is no way to evaluate the product because it has not yet been delivered to my home. I would like to know why the delay is where my product is now.,,,Não há como avaliar o produto pois o mesmo ainda não foi entregue em minha residência.gostaria de saber o porquê do atraso é onde está meu produto agora.
+S014,2d125f19609179b95782d57271caa88d,bded443ac67a4c815ca74ea219ad30e7,,"I received the wrong product, ordered drops, and it came as a pill",,,"Recebi o produto errado,pedi gotas e veio comprimido"
+S015,c223c3fb920a0fc66583ef3d48e4f98f,3756637ed2fc243af380469a2aa5384c,,"A beautiful product, well finished at a reasonable price. It looked beautiful in my kitchen!",,,"Um produto bonito, bem acabado a um preço razoável. Ficou lindo na minha cozinha!"
+S016,75130f8a1d50bcdd6ee855ff507ae6f9,6b4186f5efd99b748d530675413ef6cb,,Very poorly packaged,,,Muito mal embalado
+S017,e017f2eea832dae24cc7bfa68446c910,f1ef0cea033ae487dc3ebc664cb10d1b,,"THE COMPANY IS GOOD, JUST MISSING ONE MORE CONTROL, BECAUSE I BOUGHT 2 PRODUCTS.",,,"A EMPRESA E BOA , SO FALTOU MAIS UM CONTROLE, POIS EU COMPREI 2 PRODUTOS."
+S018,9678fb3a89a5bf33d1ef44c90d28d982,ea5cec9447a41351dabd449056d1992a,Didn't arrive,The product never arrived,,,Nunca chegou o produto
+S019,0f76af814c7f26f42f13e5e62fe314d4,cee4376822a28a33c40779ddfceee1eb,,"Great always meeting deadlines, great service",,,Ótimo sempre cumprindo com os prazos é ótimo atendimentos
+S020,017a9dbdfd3180dbdaee6738a3e9679e,7fae897a23c0c0b24a16aa156a536f91,,"It arrived ahead of schedule, but the slots are a bit larger than Samsung's 7-inch tablet. It doesn't fall out but aesthetically it looks like it will.",,,"Chegou antes do prazo, porém os encaixes é um pouco maior que que o tablet 7 polegadas da Samsung. Não cai mas esteticamente parece que vai cair."
+S021,b7122dccc182fc512c229ac036001b4a,30f54cfb85a2cf596ee5b7a589d3ffa0,,I only received part of the order.,,,Recebi somente parte do pedido.
+S022,5c7c905269239efe682adb5761086e54,8e031bfad27930ae71c54bd0ee2c0cc9,,"Good afternoon 
+My order was 2 wheys, but so far only one has been delivered. I would like to know if the other one is coming separately or if there was a shipping failure. Thank you",,,"Boa tarde 
+Meu pedido eram 2 wheys, porém até agora só foi entregue um. Gostaria de saber se o outtro está vindo separadamente ou se houve falha no envio. Obrigado"
+S023,c2ea6f4edaedf20b56af01398c09384f,64a36842b74482188a40f6f162afcf67,,"Perfect in everything, in delivery and product quality! I highly recommend it.",,,"Perfeito em tudo, na entrega e na qualidade do produto! Super recomendo."
+S024,1de5a6511d03fdfb910d7bbcd3e152c2,db70f8a5634ca9a20586be3dec6ad653,,A delivery day was scheduled and it was not fulfilled,,,Estava marcado um dia para a entrega e não foi cumprido
+S025,005827eb7eb6381f44bd1b76a702d14b,3453b206c6aec2e9dcb09d2cea15e7cb,,I recommend they delivered well before the deadline.,,,Recomendo entregaram bem antes do prazo.
+S026,0ad62da271905e1b7a00cbd50f02847f,a0ce637ae9c3e3dedcf9dea3715b7331,I recommend,"My order arrived well before the deadline, thank you",,,"o meu pedido chegou bem antes do prazo, obrigado"
+S027,227297a9f619c2475f04834982469206,04492e6b1fcee5317506f927e0e89eb2,Good,"Apparently a good product, I'll only be sure after washing the dishes.",,,"Aparentemente bom produto, só terei a certeza depois de lava louças."
+S028,1eca8570e301d2d9ee72698803c6ae41,f0b47dadd5f372c41ae2cab6c72877da,,"Very efficient, delivered very quickly, I recommend it",,,Muito eficiente entregou bem rápido eu recomendo
+S029,29a386b840ba3eab0985d34a1ff3b7b3,d3b73e2ef2f6499b266d6ff81ac7efa6,,"The voltage came in wrong and took too long to arrive. I even did the reverse logistics today.  
+I hope the right inflation doesn't take long to arrive.",,,"A voltagem veio errada, e demorou de mais pra chegar.Inclusive fiz hj a logística reversa. 
+Espero que o inflado certo não demore a chegar."
+S030,778f61616407dc2cf683ae317411a13c,3be2b03f32e88489f49c64de449e6d98,,"incomplete product, poor quality.",,,"produto incompleto, qualidade ruim."
+S031,389b264ba0d103627ab1017a1fe968ea,739e2bbb1a8b8d9d27c37a0b9d16d0a2,,"I thought it was excellent! Sure, product exactly as shown in the photo. 
+I only recommend shortening the delivery time; I was anxious for the goods.",,,"Achei excelente! Seguro, produto exatamente como está na foto.
+Só recomendo encurtar o prazo de entrega, fiquei ansiosa pela mercadoria."
+S032,f2c45cbb5f5123e47d5012b9de3ce3e6,f2f0e2137eed28bd2c8531655ddb7d77,,"The product arrived incorrectly, how do I exchange it?",,,o produto veio errado como faço a troca?
+S033,875b7cabf2ae04376a5cd5105073824f,fb244f5888763d8429a89b3438d70295,,Better than I expected! Came with a beautiful bottle and cookie container! And even with a sticker! I loved it,,,Melhor que eu esperava! Veio com garrafa e recipiente para biscoito lindos! E ainda com adesivo ! Adorei
+S034,dbbead3c5e041c545281902d86b29db0,d12c09d68d5c3b6907f4a3850848a07a,,"I bought two products, only one arrived.",,,"Comprei dois produtos, chegou um somente."
+S035,903d235664c4aa15fe6ac76d527f617a,d0f04dee9c829112fe7fa0842b4b0a8a,,I LIKED PRODUCTS DELIVERED IN PERFECT CONDITION.,,,GOSTEI PRODUTOS ENTREGUE EM PERFEITAS CONDIÇOES.
+S036,2d0e9db6946c8abd6564f6262d391152,b8adb375ae50156f70a940103fc0f4f9,,I ordered the 12 oz glove and they sent me 14 oz. And I paid expensive shipping.,,,Pedi a luva 12 oz e me enviaram 14 Oz. E paguei um frete caro.
+S037,36e21cd6d8131bdd6fb5c86f0ce9c9c1,08fb515ec54c34ca06b1e2268acc429c,,"The products were delivered on time, but two products had their color and model changed!",,,"Os produtos foram entregues no prazo, porém dois produtos tiveram a cor e o modelo alterados!"
+S038,420722c250852dd06703ebaf64506573,5bee1275a1f504f2f52c69e8a0533a2d,,"It could have come better packaged, the watch arrived with some scratches but it's a great product",,,"Poderia ter vindo melhor embalado, o relógio chegou com alguns riscos mas é um ótimo produto"
+S039,9ad36c0035135652c7f9c0d8e6e7c253,66eb8c748be99c3107d318f370cd9aa2,,"Missing assembly components!! 
+I had to buy another sheep.. 
+It came with several flaws!!",,,"Veio faltando componentes de montagem!!
+Precisei comprar outra carneira..
+Veio com vários defeitos!!"
+S040,14303ce09673466b69c4354628aa5a84,6f0dfb5b5398b271cc6bbd9ee263530e,Good product,"Good product, but the lid handle is plastic, so is its hinge, and it's much smaller than it looks in the photo. Otherwise, it's good.",,,"Produto bom, mas o pegador da tampa é de plástico, a dobradiça dela também e ele é bem menor do que parece na foto. No resto é bom."
+S041,30fe371caf618181a6a5180d076e83fc,f6956fd0c7b151f0441f43f7bc6eab81,I do not recommend it,"Delivery delay, I still haven't received it and I am not informed about the delay.. 
+If I don't receive it right away, I will cancel the order",,,"Atraso na entrega, ainda não recebi e não sou informado o por que do atraso..
+Se não receber logo vou cancelar o pedido"
+S042,45b8e5030a327f8400702b70eac9e6b7,94e51ec4177923b1a9f4deb3c5187035,,Very good.. Delivery arrived early and I had all the support besides the best price.,,,Muito bom.. entrega chegou antes e tive todo acompanhamento além do melhor preço.
+S043,e68610a46d7e86569d5a28aedf4f4c4a,27a719bab5bfc6c6f88edc032bb109a2,,It bothered a bit because of the delay. Approximately 20 days. But thanks.,,,Incomodou um pouco por conta do atraso. Aproximados 20 dias. Mas valeu.
+S044,49543889e297f5ce5a1657264ef32b14,8a1e1fb0ef7e9f8fd6a0378ece8a4472,,"The Remote Control is not original and you need to insist a bit on the keys, but it's solving my problem.",,,O Controle Remoto não é original e é preciso insistir um pouco nas teclas mas está resolvendo meu problema.
+S045,caf82f85835a54ba56aacd9913ac9a48,6054edadd122478439d42520ff966ebb,,"They only made a mistake not sending the plate in an anti-statistics bag because they sent it in a white standard bubble bag; this plastic is not static and can damage the plate 
+I recommend sending it in a pink bubble bag",,,"Só erraram em não mandar a placa em um saca anti estatística pois, mandaram em saco bolha Norma branca este plástico não é estático pode danificar a placa 
+Aconselho em mandar em um saco bolha rosa"
+S046,b98ea20ee31aa81c336c4e25d8a1e78b,abbfc7ae64d171744f8143a68e3cbe1a,I received only 1 out of 4,I ordered 4 units of this product (Denlex 60L camping backpack) but only received 1,,,Fiz o pedido de 4 unidades deste produto (Mochila de camping 60L da marca denlex) mas só recebi 1
+S047,84e7339e9341f5430715bb7a4da9a186,3a8fee68ab3d1942113e41f8f3396fed,,I recommend the products and the seller to everyone.,,,Recomendo os produtos e o vendedor a todos.
+S048,a030e016f1d9ce5061b54bb06f85d45b,30772e8067a521b283ee42a65370a040,,Incredibly fast and efficient.,,,Etenciosamente rápida e eficiente.
+S049,cfdaad4299ea1227e28556580f27d8f8,5cca24359ca7443aa609e17be46a0990,,"I received the wrong product, damaged, poorly packaged, and it seems to have been opened. It seems the product has already been used. I want the right product. Alice number 49 funko pop vinyl. I received the 176.",,,Recebi o produto errado danificado mal embalado e parece ter sido aberto. Parece que o produto já foi usado. Quero o produto certo. Alice número 49 funko pop vinil. Recebi o 176.
+S050,135e5d955a1420b964a8b9a5e6ddd881,063b573b88fc80e516aba87df524f809,,I can't get my order,,,Não chego meu pedido
+S051,cd7ad40d237d6fecdc0a31f4e14aba19,e028addc83a9ed4498311c3e203e53ff,Perfect as always.,"Simply great, as always deliveries are much faster than I can imagine.",,,"Simplesmente ótimo, como sempre as entregas são muito rápidas além do que posso imaginar."
+S052,becba746946a6a7708b5d0e8988ab309,2d26f440845a3b31ac584864e2d1a82e,,"Store fully committed to the customer!! 
+Congratulations!!",,,"Loja totalmente comprometida com o cliente! !!
+Parabéns! !"
+S053,7320cce1372e46962e7018b25d705198,81e04a215f5131c83423eb5d8d21a9a1,,Deliver within the agreed deadline.,,,entregar dentro do prazo combinado.
+S054,7f2923e65297d91b7550211f483c98f4,d756d977405b47db7635ff6c50a6e6a5,,"The battery arrived flattened, I haven't even been able to turn on the thermometer yet.",,,"A bateria chegou estourada, estão nem consegui ligar o termômetro ainda."
+S055,ca393bd93f46fd410986bf891263a1f1,35f34f644e23f2201ccc411a2cbbebce,,"Product came without USB cable and power supply, the inner box was damaged and mainly seems not to be original. Waiting for a solution.",,,"Produto veio sem cabo USB e fonte,a caixa de dentro veio danificada e principalmente parece não ser original. Aguardando por uma solução."
+S056,8a3612278f6d65838cf45eb143e09301,4c8649cbc5b80495a3d6df0ef599072c,,"It came spoiled, the islets are loose. I don't recommend it",,,"Veio estragada, os ilhoes soltos. N indico"
+S057,e0dc4bf3a60093ee76994fe44150a25c,ab275e2c1b924e6f63d5edc630a56262,,I need a forecast.,,,Preciso de uma previsão.
+S058,82f66045fc38ee8b44a1cabab281f0ec,7fadb5fea409b4722158492cd408177c,,"However, I thought it was an original Canon cartridge for the Prixma, but even so, it was useful because the printer accepted it well; Canon usually doesn't accept it if it's not an original cartridge, but it accepted it well.",,,"Porém pensei que fosse cartucho original da canon o prixma, mas mesmo assim foi útil pois impressora aceitou bem, a canon não costuma aceitar se não for cartucho original, mas aceitou bem."
+S059,00dbe0f2fc7a9f4e5ea0ff41bfbe7952,93bc6f18eba5e96c71ba3d04e1e8f5d4,,"While waiting for the product to arrive, the order was placed 1 month ago.",,,"Aguardando o produto chegar ainda, tem 1 mês que foi feito o pedido."
+S060,c76e2846b96190147426d07aff23f9d8,25d98499d4fbac84c6e15d83148cf23a,,"Reliable products and efficient delivery, always!",,,"Produtos confiáveis e entrega eficiente, sempre!"
+S061,1d7d41b33082301b365987ea34d2d30b,b38b4d329d985b7931f83f8bec9056d2,,I look forward to your feedback!,,,Espero um retorno!
+S062,0ee47c5e2e20884b11ca3a8bcfd5c570,f43e673034eb90d4d548dcbc3f64b6db,It didn't reach my house,I had to go get it,,,Tive que ir buscar
+S063,67283f62d9ef2068c3427b20c161e928,e96a8e16dcbfb70e75e54d34c6e832c4,Good Product,"I just think it could come better packaged, luckily nothing broke... but the product is great!",,,"Apenas acho que poderia vir melhor embalado, ainda bem que não era nada que quebrava... mas o produto é ótimo!"
+S064,44748f6b763009656576517e65c6b271,9743ae99d7c809d4fe6e83fe7c72cd54,,"It arrived quickly, within the deadline, the buckles were a bit faded.",,,"Chegou rápido, dentro do prazo, as fivelas estavam meio desbotadas."
+S065,08d4d532e58f561966a38c9731a3de47,034afd1b074e35a1d1dcf70c4a5641b5,,"The store is very good, but in this case, I only received one of the items from the order and still haven't received a response from the store",,,"A loja é muito boa, porem neste caso, só recebi um dos itens do pedido e ainda não tive resposta da loja"
+S066,7a9bcceab85da70a4b7d4676cf895010,032e68585bbc07ebb038769737b9410f,,"Exactly the product I wanted, delivered ahead of schedule.",,,"Exatamente o produto que eu queria, entregue antes do prazo."
+S067,03b8b7bde9dbb96d3d59cfdbc613acec,dd21beb23190fb08c8532bb31cd28b34,,"Goods arrived missing people, I contacted them and they did not return. Defective goods.",,,"mercadoria chegou faltando pessa, entrei em contato não retornaram. Mercadoria com defeito."
+S068,e762328b65a04adac7774e09bb5a770a,d3bf11d57ac787afe683e9e638023576,,Happy with the product. Fast delivery and ahead of schedule. I recommend it.,,,Feliz com o produto. Entrega rápida e antes do prazo. Recomendo.
+S069,ad7204cd98f8e23ff0baddf143a767cd,aee1ebae09f6d91ca6a459bf47b14072,,"I recommend it to everyone, I had no problem at all, the goods and delivery time were great.",,,"Recomendo para todos, não tive problema nenhum, mercadoria e prazo ótimos."
+S070,221dd8583f1485b0bfa58753e9dbae47,d04757c9594f6b1953682f34c0b1086c,,Received only 1 unit of the product. I bought 2 (two). I can't contact the center for verification.,,,Recebido apenas 1 unidade do produto. Sendo que comprei 2 (duas). Não consigo entrar em contato com a central para verificação.
+S071,00800678dcf28b0ea0caef2147b6945d,000aed2e25dbad2f9ddb70584c5a2ded,undelivered product,"I change my opinion as soon as I receive the product. 
+The website states that the product was delivered, but I did not receive it.",,,"Mudo minha opinião assim que receber o produto.
+Consta no site que o produto foi entregue, mas não recebi."
+S072,fc1eca0b5f5062443a7224250e3f4dbe,f7a6299376c602638dba07921850c6b8,I recommend,"I used it on the helmet and it eliminated the smell of sweat. 
+Purchase delivered in 2 days - very efficient when not using the post office!!",,,"Utilizei no capacete e eliminou o cheiro de suor.
+Compra entregue em 2 dias - muito eficiente quando não utilizado os correios!!!"
+S073,7abb441fe3ad11dfe7871dd302b74031,fb7e82c858b82e6021869acd02bff2ab,,Low-quality product. Expected more,,,Produto de baixa qualidade. Esperava mais
+S074,d38c2458335ad219ac242af5c53a41b7,d95ca1fcb72812383e41e2eb7ca65dc2,,I bought 4 radios and only received 3. I'm waiting for the rest.,,,Eu comprei 4 rádios e so recebi 3. Estou esperando o restante.
+S075,4dd2dbace9b228479a5e2adfa85406b8,2f93e05c16a3539594b2bd00bf46027b,,The product arrived on time and met expectations.,,,O produto chegou no prazo é correspondeu às expectativas.
+S076,a8058eabf445fdfff341f1e68a301949,df6d8b7768a047c2981bae0a24afbb01,,The product has not yet been delivered and has exceeded all scheduled service dates.,,,O produto ainda não foi entregue e extrapolou todas datas previstas de atendimento.
+S077,b245819c8d9cd6a871717f9fd4983f65,780501d599a0f944ab933f5609e358f7,,I had to pick it up at the post office and paid expensive shipping.,,,Tive que buscar nos correios e paguei um frete caro.
+S078,2a29e0da0fc284a0c9560f41819acc4b,6f497c40431d5fb0cfbd6c943dd29215,,I no longer had the color I had bought and the lady contacted me to ask if I could send it in another color. Very attentive. I recommend it.,,,Não tinha mais a cor que eu tinha comprado e a moça entrou em contato comigo para perguntar se poderia enviar de outra cor. Muito atenciosa. Recomendo.
+S079,e074b0d8f0472f2774eeea013afa65e4,411282320ee1ea91c2fc8351aee73b05,Excellent,"It met our expectations, but the shipping was not itemized on the invoice; I need the shipping receipt.",,,"Atendeu nossas expectativas, porém o frete não veio discriminado na Nota Fiscal, preciso do comprovante de envio do mesmo."
+S080,1864f49a77e9d6b978f43ae4686ef876,fc355d449ceaea8f858ef33c4eba83fa,,"I am waiting for my product to be shipped again. For the post offices,",,,"Estou esperando o meu produto ser enviado nova mente. Para as agencias do,correios"
+S081,a4bdc83aa9f73e836c4bfe0f14da902a,1ed3c7f08656149896b3e30bff0ad3ab,Good,Products delivered before the deadline,,,Produtos entregues antes do prazo
+S082,89b8ee8e99ccdc854aa8e77e53d39657,ed0ae3732ee2e824f65323bc549605d9,,"The product is made of good quality material, but it is very difficult to place the blade precisely on the knife and you can even get injured when inserting or removing the blade!",,,"O produto é feito de um material de Boa qualidade, mas é muito difícil colocar a lâmina de uma forma precisa no navalhete podendo até se ferir na hora de colocar ou retirar a lâmina!"
+S083,3f33fc1c73c846b33ec42aa3b2299be0,a73c3ddde7053504491569e480840e6d,,Beautiful kit. A bit fragile.,,,Lindo o kit. Um pouco frágil.
+S084,8e93dd240ee9c0d8ba83436980caa09e,543191db0a8f28cd664d601260fb1dee,,"They put my product delivered in the status, when in fact I only received a padlock and a letter justifying the delivery delay. But even so, I recommend this store.",,,"Colocaram nos status como entregue meu produto, quando na verdade recebi apenas um cadeado e uma carta de justificação de atraso na entrega. Mas, mesmo assim recomendo esta loja."
+S085,b342972cf31feb82d518923fb5e7dd01,662b16dd4926c4d8c8686a306b464500,,"If the product was of poor quality, it would be returned.",,,O produto de pessima qualidade se pudesse devolvia.
+S086,dfa5354d6866469cf5b67acea9b2f33a,d1632cdbf90f11c2d5fa53d5c3deeadf,,I was very well attended. I really liked it.,,,Fui muito brm atendida. Gostei muito.
+S087,21e25307228a79be50002e962b86ac51,73a331a84d88cbe29024744ea908b253,,"The delivery happened within the deadline, so the maximum stipulated time almost made me give up on the purchase. The product did not meet my expectations: terrible sound; focus does not adjust; causes dizziness...",,,"A entrega ocorreu dentro do prazo, destarte, o prazo máximo estipulado, quase me fez desistir da compra. O produto não atendeu minhas expectativas: som péssimo; foco não ajusta; causa tonturas..."
+S088,dbfd323cf020e6634355e1a9852491ca,7737b48ac906ed0be3c192bb1fc4c4ef,I did not receive my product,I didn't like the delay and didn't even give an explanation about where the product is,,,Não gostei da demora e nem dei satisfação de onde está o produto
+S089,f21711daae98605f22c18d85244e0bff,b5c5a6fb605260058c01713e1fb97aba,,Arrived ahead of schedule and came very well packaged! I recommend it!,,,Chegou antes do prazo e veio muito bem embalado! Eu recomendo!
+S090,c68cf5a3ab39017aa0b907c66c7e7eed,1eed3691b23af50a487c4f8828287734,,Too bad the dish came broken.,,,Pena que o prato veio quebrado.
+S091,ad4428c3bd44f93c2ad47faaad77e561,b8dc2885c69be5975d9afdfd36b03297,,The only problem is that we pay the shipping and have to face a huge queue of almost four hours to pick up at the post office,,,O unico problema e que pagamos o frete e tmos q pegar uma fila enorme de quase quatro hrs p retirar nos correios
+S092,bcbe4c8668b31e73d46d670b17d9626f,e1aa2b3ed8e11ded2633b9a5b34321b9,,"The purchase was made as an original Canon cartridge, which is what I wanted, but a similar cartridge came",,,"A compra foi efetuada como cartucho original Canon, que é o que desejava, no entanto veio um cartucho similar"
+S093,e696883b06cdf9bcac6a9e30ec1ae7c7,12b69999b64f73f3cdfa23512584c8d5,,"The product is not exactly what I wanted. There was difficulty due to the low quality in the photos and specifications when choosing, but I took the risk when buying.",,,O produto não é exatamente o que eu queria. Houve uma dificuldade devido à baixa qualidade nas fotos e especificações ao escolher mas assumi o risco ao comprar.
+S094,94415025be0456706e3e0019dc25e561,ed346b70cbe34011ca44ffb08bbb84ca,,I always eat through the Américanas website and always receive it before the estimated date,,,Sempre como pelo site das Américanas e recebo sempre antes da data estimada
+S095,9faf0babf429789a6da46086fa71b84b,23289a87ad267a113c014020edf79ea2,,"Only one problem: all the puppets are musical, however, the songs are in English.",,,"Somente um problema: todos os bonecos são musicais, no entanto, as músicas são em inglês."
+S096,8f1d7d83c2c9bf092329a76de348706e,0e09e160c7532013444616096bc75f89,Terrible choice,I was deceived by this supplier. They haven't posted the product so far nor the invoice. I don't recommend it.,,,Fui enganado por esse fornecedor. Não postou o produto até agora e nem nota fiscal. Não recomendo.
+S097,79451c21781167f983f7aac7042e3adb,71f038dc8ff8c3fe824878b34c0a51f4,,"The product matches what is shown, the quality is not great, but it is what is expected for a product at this price.",,,"O produto está de acordo com o que é mostrado, a qualidade não é ótima, mas é o esperado por um produto deste preço."
+S098,14613df954694f243dedeaa2c8a3a5c2,1e91914c9706a5d4665b8c5a6294b107,4,"If it were glass, it would have broken; it came in the box with no protection inside, the box was very dented. Sorry.. but I like to buy from you guys
+.",,,"Se fosse vidro tinha quebrado; veio na caixa sem nenhuma proteção por dentro, a caixa estava muito amassada. Desculpe.. mas gosto de comprar de vcs
+."
+S099,d25026282e14fc531f0711246e121cc2,48d94e7406a8d5cbf7505590d86ff0ea,,"It was delivered on time, but the product with the features I bought was not delivered.",,,"Foi entrgue dentro do prazo, porem nao foi entregue o produto com as caracteristicas q comprei."
+S100,970d116dff1c32cf15efb6cc4b92dcc7,d67fdefdd78c824692a1f0cab56e71c5,Beautiful but fragile.,"The pendant is beautiful, super bright red just like in the photo, but the aluminum is very thin and fragile; if I had seen the material before, I probably wouldn't have chosen it",,,"O pendente é lindo, vermelho super brilhante igual na foto mesmo, porém o alumínio é muito fino e frágil, se tivesse visto o material antes provavelmente não teria optado por ele"
