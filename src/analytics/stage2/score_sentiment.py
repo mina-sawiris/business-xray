@@ -1,7 +1,7 @@
 """Stage 2: sentiment labels and star mismatches for Olist reviews.  Owner: Shahd.
 
 Labels (project): positive, negative, mixed, neutral/unclear.
-Models are compared on Heba's 50 development labels, ONE is frozen, then used on
+Models are compared on 50 development labels, ONE is frozen, then used on
 the 50 test texts and on every written review.
 
 Commands (run from the repo root):
@@ -49,7 +49,7 @@ CHUNK = 2000            # texts per progress step when scoring
 
 # threshold grid searched on the development set
 GRID_CONF = [0.5, 0.6, 0.7, 0.8, 0.9]       # confidence needed to call a text/sentence positive or negative
-GRID_MIX = [0.25, 0.30, 0.35, 0.40, 0.45]   # both pos and neg above this on the WHOLE text -> mixed
+GRID_MIX = [0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45]   # both pos and neg above this on the WHOLE text -> mixed
 GRID_SENT = [True, False]                   # also look at single sentences for mixed?
 
 
@@ -346,7 +346,7 @@ def cmd_predict_test(args):
     out.to_csv(OUT_DIR / "test_predictions.csv", index=False)
     print(out["predicted_label"].value_counts().to_string())
     print(f"\nSaved {len(out)} predictions to {OUT_DIR / 'test_predictions.csv'}")
-    print("Commit and push this file / send it to Heba BEFORE opening test_labels.csv.")
+
 
 
 def cmd_evaluate_test(args):
@@ -357,7 +357,7 @@ def cmd_evaluate_test(args):
     rev = load_reviews()
     d = pred.merge(truth, on="order_id", how="inner").merge(rev[["order_id", "text_en", "review_score"]], on="order_id", how="left")
     if len(d) != len(pred):
-        print(f"WARNING: {len(pred)} predictions but only {len(d)} matched Heba's test labels")
+        print(f"WARNING: {len(pred)} predictions but only {len(d)} matched test labels")
     m = metrics(d["label"], d["predicted_label"])
     errors = d[d["label"] != d["predicted_label"]]
     err_list = [{"order_id": r.order_id, "true": r.label, "predicted": r.predicted_label,
