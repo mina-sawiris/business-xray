@@ -1,0 +1,158 @@
+{
+  "n": 50,
+  "accuracy": 0.72,
+  "macro_f1": 0.5875711237553343,
+  "per_class": {
+    "positive": {
+      "precision": 0.7142857142857143,
+      "recall": 0.9375,
+      "f1": 0.8108108108108109,
+      "support": 16
+    },
+    "negative": {
+      "precision": 0.8823529411764706,
+      "recall": 0.7142857142857143,
+      "f1": 0.7894736842105262,
+      "support": 21
+    },
+    "mixed": {
+      "precision": 1.0,
+      "recall": 0.6,
+      "f1": 0.7499999999999999,
+      "support": 10
+    },
+    "neutral/unclear": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 3
+    }
+  },
+  "confusion": {
+    "positive": {
+      "positive": 15,
+      "negative": 1,
+      "mixed": 3,
+      "neutral/unclear": 2
+    },
+    "negative": {
+      "positive": 0,
+      "negative": 15,
+      "mixed": 1,
+      "neutral/unclear": 1
+    },
+    "mixed": {
+      "positive": 0,
+      "negative": 0,
+      "mixed": 6,
+      "neutral/unclear": 0
+    },
+    "neutral/unclear": {
+      "positive": 1,
+      "negative": 5,
+      "mixed": 0,
+      "neutral/unclear": 0
+    }
+  },
+  "errors": [
+    {
+      "order_id": "08fb515ec54c34ca06b1e2268acc429c",
+      "true": "mixed",
+      "predicted": "positive",
+      "stars": 3,
+      "text": "The products were delivered on time, but two products had their color and model changed!"
+    },
+    {
+      "order_id": "662b16dd4926c4d8c8686a306b464500",
+      "true": "neutral/unclear",
+      "predicted": "negative",
+      "stars": 1,
+      "text": "If the product was of poor quality, it would be returned."
+    },
+    {
+      "order_id": "81e04a215f5131c83423eb5d8d21a9a1",
+      "true": "positive",
+      "predicted": "neutral/unclear",
+      "stars": 3,
+      "text": "Deliver within the agreed deadline."
+    },
+    {
+      "order_id": "93bc6f18eba5e96c71ba3d04e1e8f5d4",
+      "true": "negative",
+      "predicted": "neutral/unclear",
+      "stars": 3,
+      "text": "While waiting for the product to arrive, the order was placed 1 month ago."
+    },
+    {
+      "order_id": "8a1e1fb0ef7e9f8fd6a0378ece8a4472",
+      "true": "mixed",
+      "predicted": "negative",
+      "stars": 3,
+      "text": "The Remote Control is not original and you need to insist a bit on the keys, but it's solving my problem."
+    },
+    {
+      "order_id": "a73c3ddde7053504491569e480840e6d",
+      "true": "mixed",
+      "predicted": "positive",
+      "stars": 3,
+      "text": "Beautiful kit. A bit fragile."
+    },
+    {
+      "order_id": "7fadb5fea409b4722158492cd408177c",
+      "true": "neutral/unclear",
+      "predicted": "positive",
+      "stars": 5,
+      "text": "However, I thought it was an original Canon cartridge for the Prixma, but even so, it was useful because the printer accepted it well; Canon usually doesn't accept it if it's not an original cartridge, but it accepted it well."
+    },
+    {
+      "order_id": "9743ae99d7c809d4fe6e83fe7c72cd54",
+      "true": "mixed",
+      "predicted": "positive",
+      "stars": 4,
+      "text": "It arrived quickly, within the deadline, the buckles were a bit faded."
+    },
+    {
+      "order_id": "df6d8b7768a047c2981bae0a24afbb01",
+      "true": "negative",
+      "predicted": "neutral/unclear",
+      "stars": 1,
+      "text": "The product has not yet been delivered and has exceeded all scheduled service dates."
+    },
+    {
+      "order_id": "e1aa2b3ed8e11ded2633b9a5b34321b9",
+      "true": "negative",
+      "predicted": "neutral/unclear",
+      "stars": 3,
+      "text": "The purchase was made as an original Canon cartridge, which is what I wanted, but a similar cartridge came"
+    },
+    {
+      "order_id": "b38b4d329d985b7931f83f8bec9056d2",
+      "true": "neutral/unclear",
+      "predicted": "positive",
+      "stars": 1,
+      "text": "I look forward to your feedback!"
+    },
+    {
+      "order_id": "30f54cfb85a2cf596ee5b7a589d3ffa0",
+      "true": "negative",
+      "predicted": "neutral/unclear",
+      "stars": 2,
+      "text": "I only received part of the order."
+    },
+    {
+      "order_id": "fc355d449ceaea8f858ef33c4eba83fa",
+      "true": "negative",
+      "predicted": "neutral/unclear",
+      "stars": 3,
+      "text": "I am waiting for my product to be shipped again. For the post offices,"
+    },
+    {
+      "order_id": "8e031bfad27930ae71c54bd0ee2c0cc9",
+      "true": "negative",
+      "predicted": "positive",
+      "stars": 3,
+      "text": "Good afternoon \r\nMy order was 2 wheys, but so far only one has been delivered. I would like to know if the other one is coming separately or if there was a shipping failure. Thank you"
+    }
+  ],
+  "model": "cardiff"
+}

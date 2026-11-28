@@ -1,0 +1,10 @@
+{
+  "model": "cardiff",
+  "model_id": "cardiffnlp/twitter-roberta-base-sentiment-latest",
+  "conf": 0.6,
+  "mix_thr": 0.15,
+  "use_sentences": true,
+  "dev_accuracy": 0.76,
+  "dev_macro_f1": 0.6555555555555556,
+  "frozen_at": "2026-11-28T01:14:32"
+}

@@ -1,0 +1,128 @@
+{
+  "cardiff": {
+    "model_id": "cardiffnlp/twitter-roberta-base-sentiment-latest",
+    "n": 50,
+    "best": {
+      "conf": 0.6,
+      "mix_thr": 0.15,
+      "use_sentences": true
+    },
+    "accuracy": 0.76,
+    "macro_f1": 0.6555555555555556,
+    "per_class": {
+      "positive": {
+        "precision": 0.8,
+        "recall": 0.8,
+        "f1": 0.8000000000000002,
+        "support": 15
+      },
+      "negative": {
+        "precision": 0.8695652173913043,
+        "recall": 0.9090909090909091,
+        "f1": 0.888888888888889,
+        "support": 22
+      },
+      "mixed": {
+        "precision": 0.8,
+        "recall": 0.4,
+        "f1": 0.5333333333333333,
+        "support": 10
+      },
+      "neutral/unclear": {
+        "precision": 0.2857142857142857,
+        "recall": 0.6666666666666666,
+        "f1": 0.4,
+        "support": 3
+      }
+    },
+    "confusion": {
+      "positive": {
+        "positive": 12,
+        "negative": 0,
+        "mixed": 3,
+        "neutral/unclear": 0
+      },
+      "negative": {
+        "positive": 0,
+        "negative": 20,
+        "mixed": 2,
+        "neutral/unclear": 1
+      },
+      "mixed": {
+        "positive": 1,
+        "negative": 0,
+        "mixed": 4,
+        "neutral/unclear": 0
+      },
+      "neutral/unclear": {
+        "positive": 2,
+        "negative": 2,
+        "mixed": 1,
+        "neutral/unclear": 2
+      }
+    }
+  },
+  "nlptown": {
+    "model_id": "nlptown/bert-base-multilingual-uncased-sentiment",
+    "n": 50,
+    "best": {
+      "conf": 0.5,
+      "mix_thr": 0.35,
+      "use_sentences": true
+    },
+    "accuracy": 0.64,
+    "macro_f1": 0.5104278074866311,
+    "per_class": {
+      "positive": {
+        "precision": 0.631578947368421,
+        "recall": 0.8,
+        "f1": 0.7058823529411765,
+        "support": 15
+      },
+      "negative": {
+        "precision": 0.8181818181818182,
+        "recall": 0.8181818181818182,
+        "f1": 0.8181818181818182,
+        "support": 22
+      },
+      "mixed": {
+        "precision": 0.14285714285714285,
+        "recall": 0.1,
+        "f1": 0.11764705882352941,
+        "support": 10
+      },
+      "neutral/unclear": {
+        "precision": 0.5,
+        "recall": 0.3333333333333333,
+        "f1": 0.4,
+        "support": 3
+      }
+    },
+    "confusion": {
+      "positive": {
+        "positive": 12,
+        "negative": 1,
+        "mixed": 5,
+        "neutral/unclear": 1
+      },
+      "negative": {
+        "positive": 0,
+        "negative": 18,
+        "mixed": 3,
+        "neutral/unclear": 1
+      },
+      "mixed": {
+        "positive": 3,
+        "negative": 3,
+        "mixed": 1,
+        "neutral/unclear": 0
+      },
+      "neutral/unclear": {
+        "positive": 0,
+        "negative": 0,
+        "mixed": 1,
+        "neutral/unclear": 1
+      }
+    }
+  }
+}
