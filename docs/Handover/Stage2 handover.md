@@ -8,24 +8,24 @@
 
 please add your parts here
 # shahd:
-1- I read Heba's English reviews and give each one a label: **positive, negative, mixed, or neutral/unclear**.<br>
-2- I use ready-made models from Hugging Face. I did not train any model.<br>
-3- I test 2 models: **cardiffnlp/twitter-roberta-base-sentiment-latest** and **nlptown/bert-base-multilingual-uncased-sentiment**. I pick the better one using Heba's 50 development labels.<br>
-4- The models only give 3 scores (negative, neutral, positive). They have no "mixed". My code makes the 4 labels from these scores. If one part of a review is clearly good and another part is clearly bad, it is **mixed**.<br>
-5- The model reads the English title and comment together. The stars are never given to the model.<br>
-6- Only reviews with status `translated` are scored: **42,479**. Reviews with status `empty` (56,194) have no text, so they get no label.<br>
-7- The code is in **src\analytics\stage2\score_sentiment.py**. The results will be saved in **data\stage2\sentiment\**.<br>
+1- I give each written review one label: **positive, negative, mixed, or neutral/unclear**. I also find reviews where the text and the stars disagree.<br>
+2- I use a ready-made model: **cardiffnlp/twitter-roberta-base-sentiment-latest**. I did not train it. I also tested **nlptown/bert-base-multilingual-uncased-sentiment**, but it was worse.<br>
+3- The model gives only 3 scores (negative, neutral, positive). My code makes the 4 labels. It splits each review into parts (sentences, and before words like "but" or "however"). If one part is clearly good and another is clearly bad, the label is **mixed**.<br>
+4- The model reads the English title and comment together. Stars are never given to the model. Only reviews with status `translated` are scored (**42,479**). Reviews with status `empty` (56,194) get no label.<br>
+5- Heba labeled 100 reviews. I split them 50 / 50 with a fixed seed (42): 50 **development** reviews to choose the model and settings, and 50 **test** reviews to check at the end. I saved my test predictions before opening the test answers.<br>
+6- The model and settings are saved in **data\stage2\sentiment\frozen_config.json** (confidence 0.6, mixed threshold 0.15, sentence check on). They must not be changed.<br>
 
-**Files I will make:**<br>
-- `test_predictions.csv`: my labels for the 50 test reviews.<br>
-- `review_sentiment.csv`: the label for every scored review.<br>
-- `star_mismatches.csv`: good text with 1-2 stars, and bad text with 4-5 stars (for Youssef).<br>
-- `evaluation.md`: the chosen model, accuracy, and example mistakes.<br>
-**How to run:** `python src/analytics/stage2/score_sentiment.py <command>`<br>
+**Results:**<br>
+- Development: Cardiff 38/50 (76%), macro-F1 0.656. NLP Town 32/50 (64%), macro-F1 0.510.<br>
+- **Test: Cardiff 36/50 (72%), macro-F1 0.588.**<br>
+- Test by label: positive 15 of 16, negative 15 of 21, mixed 6 of 10, neutral/unclear 0 of 3.<br>
 
+**What to know:**<br>
+- Good for positive and negative. Medium for mixed: it misses mild complaints and mild praise. Weak for neutral/unclear: only 3 examples, and most "neutral/unclear" labels are really low-confidence negative reviews.<br>
+- The mixed count in the final data is probably too low. Do not treat "neutral/unclear" as "no opinion".<br>
+- Only 50 + 50 labeled reviews were used, so all accuracy numbers are rough.<br>
+- The model was trained on tweets, and it reads machine translations. Bad translations can give wrong labels.<br>
 
-**Results i will fill after compare:**<br>
-- Chosen model: [.....]<br>
-- Test accuracy: [.....]<br>
-- Reviews scored: [.....]<br>
+**Next improvement:** get 200+ more labeled reviews, especially mixed and neutral, then re-tune or fine-tune the model.<br>
+
 
