@@ -53,3 +53,20 @@ tbody th { text-transform: capitalize; font-weight: 550; }
 .quotes small { display: block; }
 blockquote { margin: 10px 0 0; overflow-wrap: anywhere; font-family: Georgia,serif; }
 @media(max-width: 850px) { .charts { grid-template-columns: 1fr; gap: 0; } }
+
+.pageNav { max-width:1320px; margin:auto; padding:16px clamp(16px,4vw,52px) 0; display:flex; gap:18px; flex-wrap:wrap; }
+.pageNav a { color:#485f64; text-decoration:none; padding:6px 0; }
+.pageNav a[aria-current="page"] { color:#12675f; border-bottom:3px solid; font-weight:700; }
+.methodNote { margin:18px 0 0; color:#485f64; }
+.complaintGrid { display:grid; grid-template-columns:minmax(250px,2fr) minmax(0,3fr); gap:16px; align-items:start; }
+.issueList { list-style:none; padding:0; max-height:64vh; overflow:auto; }
+.issueList button,.reviewPages button { font:inherit; background:white; color:inherit; cursor:pointer; border:1px solid #d9e3e0; border-radius:6px; padding:10px; }
+.issueList button { width:100%; display:flex; justify-content:space-between; align-items:center; text-align:left; gap:10px; }
+.issueList li + li { margin-top:5px; }
+.issueList button[aria-pressed="true"] { background:#e3f2ec; border-color:#19746b; }
+.issueList small,.reviewEntry small { display:block; }
+.reviewEntry { border-top:1px solid #d9e3e0; padding:14px 0; overflow-wrap:anywhere; }
+.reviewEntry blockquote { margin-bottom:8px; }
+.reviewPages { display:flex; align-items:center; justify-content:space-between; }
+.reviewPages button:disabled { opacity:.5;cursor:default; }
+@media(max-width:720px) { .complaintGrid { grid-template-columns:1fr; gap:0; } .issueList { max-height:38vh; } }
