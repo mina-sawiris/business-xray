@@ -1,0 +1,102 @@
+problem_id,problem_name,category,bertopic_keywords,n_negative_comments,pct_of_negative_comments,pct_of_classified_comments,avg_score,pct_1_star
+0,Mixed issues in Lannister orders,Needs splitting,"lannister, lannisters, lannister stores, stores, lannister com, lannister website, com, bought lannister",398,3.7,5.4,1.13,87.4
+1,Home delivery failed or postal pickup required,Delivery,"post office, post, office, pick, pick post, home, shipping, paid shipping",255,2.4,3.4,1.24,76.1
+2,Mixed issues in store feedback,Needs splitting,"store, recommend store, customer, recommend, commitment, disrespect, lack, terrible",220,2.1,3,1.16,83.6
+3,Mixed issues with watch orders,Needs splitting,"watch, watches, bought watch, casio, bracelet, replica, watch arrived, case",198,1.8,2.7,1.25,74.7
+4,Mixed issues with bedding orders,Needs splitting,"sheet, bed, quilt, pillow, set, king, cover, sheets",194,1.8,2.6,1.29,71.1
+5,Fewer units received than ordered,Order fulfillment,"units, unit, bought units, received unit, units received, units product, bought, ordered units",192,1.8,2.6,1.16,84.4
+6,Still awaiting delivery after a reported wait,Delivery,"2018, 12, 08, 04, 17, 03, 2017, supposed",191,1.8,2.6,1.15,85.3
+7,Order cancellation requests and disputes,Cancellations & returns,"canceled, cancel, cancellation, purchase, cancel purchase, want cancel, requested cancellation, want",175,1.6,2.4,1.08,92
+8,Mixed issues with cases and screen protectors,Needs splitting,"film, case, screen, cover, glass, phone, film came, protector",173,1.6,2.3,1.33,67.1
+9,Item or packaging damaged on arrival,Product condition,"broken, box, packaging, dented, damaged, product came, came, broken product",165,1.5,2.2,1.35,65.5
+10,Fewer units received than ordered,Order fulfillment,"products, bought products, products received, bottles, products delivered, bought, products arrived, paid",159,1.5,2.1,1.28,72.3
+11,Wrong color received,Order fulfillment,"color, pink, black, wrong color, blue, red, white, wrong",157,1.5,2.1,1.3,70.1
+12,Mixed issues in Targaryen orders,Needs splitting,"targaryen, lannister, targaryen company, lannister targaryen, partner, company, targaryen partner, stark",149,1.4,2,1.11,89.3
+13,Fewer units received than ordered,Order fulfillment,"items, item, boxes, bought items, received item, items received, bought, invoice",144,1.3,1.9,1.18,81.9
+14,Poor product quality,Product quality,"quality, quality product, low, low quality, product quality, poor, poor quality, expectations",137,1.3,1.8,1.42,58.4
+15,Mixed issues with printer cartridges,Needs splitting,"cartridge, printer, hp, ink, original, black, colored, compatible",136,1.3,1.8,1.17,83.1
+16,Mixed issues with furniture orders,Needs splitting,"chair, table, backrest, seat, missing, base, bought, came",129,1.2,1.7,1.18,82.2
+17,Delivery deadline missed,Delivery,"deadline, expired, deadline expired, deadline passed, passed, product deadline, delivery deadline, delivered deadline",128,1.2,1.7,1.15,85.2
+18,Order not received at time of review,Delivery,"waiting product, waiting, product waiting, waiting waiting, delivery waiting, awaiting, waiting order, waiting delivery",126,1.2,1.7,1.17,82.5
+19,Order not received at time of review,Delivery,"order, order delivered, received order, order order, delivered order, delivered, receive order, order did",118,1.1,1.6,1.13,87.3
+20,Delivery delay,Delivery,"delay, delay product, reason delay, delayed, delivery delay, reason, product delivery, delay delivery",111,1,1.5,1.16,83.8
+21,Product differs from listing,Product listing,"different, ad, product different, match, advertised, does match, different advertised, received different",109,1,1.5,1.26,74.3
+22,Mixed issues with curtain and shower orders,Needs splitting,"curtain, shower, fabric, 00x2, curtain didn, 80, microfiber, room",105,1,1.4,1.24,76.2
+23,Product does not work,Product quality,"work, does work, doesn work, does, device, product does, doesn, turn",94,0.9,1.3,1.24,75.5
+24,Missing invoice or invoice without goods,Needs splitting,"invoice, invoice product, issued, invoice issued, send invoice, send, received invoice, arrived invoice",93,0.9,1.3,1.19,80.6
+25,Order not received at time of review,Delivery,"product did, receive product, did receive, receive, did, product, product receive, product send",89,0.8,1.2,1.07,93.3
+26,Mixed issues in Stark orders,Needs splitting,"stark, stark website, buy stark, bought stark, 17, website, stark partner, contacted stark",87,0.8,1.2,1.07,93.1
+27,Order not received at time of review,Delivery,"receive product, did receive, receive, did, response, haven, didn receive, haven received",85,0.8,1.1,1.06,94.1
+28,Refund requested or still outstanding,Refunds & billing,"money, refund, want money, want, refund paid, receive product, product refund, money did",84,0.8,1.1,1.06,94
+29,Unable to rate before receiving order,Delivery,"evaluate, rate, evaluate haven, way evaluate, way, product evaluate, evaluate product, product way",83,0.8,1.1,1.18,81.9
+30,Order not received at time of review,Delivery,"product far, received product, far received, far, received, far haven, haven received, product received",75,0.7,1,1.11,89.3
+31,Poor material or finish,Product quality,"material, finish, fragile, poor, finished, quality, product material, poorly finished",75,0.7,1,1.39,61.3
+32,Exchange requested for wrong or faulty item,Cancellations & returns,"exchange, exchange received, exchange product, make exchange, want exchange, wrong product, make, exchanged",74,0.7,1,1.18,82.4
+33,Customer questions product authenticity,Product authenticity,"original, product original, original product, counterfeit, replica, fake, counterfeit product, packaging",73,0.7,1,1.14,86.3
+34,Order not received at time of review,Delivery,"product delivered, did deliver, delivered product, delivered, deliver product, deliver, file complaint, did",68,0.6,0.9,1.01,98.5
+35,Mixed issues with cables and chargers,Needs splitting,"cable, charger, usb, cables, hdmi, usb cable, power, replace",66,0.6,0.9,1.24,75.8
+36,Mixed issues with bag and backpack orders,Needs splitting,"backpack, bag, lunchbox, bags, model, bag bought, suitcases, handle",65,0.6,0.9,1.26,73.8
+37,Order not received at time of review,Delivery,"receive did, receive, receive didn, did receive, didn receive, receive received, did, received far",62,0.6,0.8,1.16,83.9
+38,Delivery tracking missing or inaccurate,Delivery,"tracking, track, tracking code, code, tracking delivered, product tracking, tracking says, track product",61,0.6,0.8,1.18,82
+39,Fewer units received than ordered,Order fulfillment,"lamps, lamp, lamps received, bulbs, led, fixtures, yellow, bought",60,0.6,0.8,1.38,61.7
+40,Order not received at time of review,Delivery,"product received, received product, received, product, advance received, product say, unfortunately received, product unfortunately",60,0.6,0.8,1.2,80
+41,General praise or criticism without details,No specific issue,"liked, recommend, didn like, recommend good, bad, highly recommend, recommend didn, highly",60,0.6,0.8,1.38,61.7
+42,Product differs from listing photos,Product listing,"photo, different, different photo, photo product, match, product different, product photo, images",59,0.6,0.8,1.31,69.5
+43,Order not received at time of review,Delivery,"arrive product, did arrive, product did, arrive, did, did come, arrived product, come product",58,0.5,0.8,1.07,93.1
+44,Order not received at time of review,Delivery,"delivered product, product delivered, delivered, delivered products, response product, product, products delivered, work product",57,0.5,0.8,1.04,96.5
+45,Fewer units received than ordered,Order fulfillment,"kits, kit, kits received, received kit, bought kits, kit received, kit arrived, units",57,0.5,0.8,1.14,86
+46,Different reasons for not recommending seller,Needs splitting,"recommend, don recommend, don, recommend far, recommend did, recommend haven, recommend product, wouldn",55,0.5,0.7,1.22,78.2
+47,Delivery delay,Delivery,"long, took, time, delivery time, long delivery, delivery took, long time, took long",55,0.5,0.7,1.35,65.5
+48,Parts or items missing from order,Order fulfillment,"missing, incomplete, incomplete product, product missing, missing product, item missing, arrived incomplete, missing waiting",52,0.5,0.7,1.25,75
+49,Order not received at time of review,Delivery,"received haven, haven received, haven, received far, far haven, received, comment, far",49,0.5,0.7,1.12,87.8
+50,Mixed issues with towel orders,Needs splitting,"towels, towel, set, dish, fluffy, sets, dish towels, colors",49,0.5,0.7,1.29,71.4
+51,Size or dimensions differ from expectations,Size & fit,"size, smaller, measurements, cm, small, bigger, tall, different size",49,0.5,0.7,1.37,63.3
+52,Delivery deadline missed,Delivery,"delivery deadline, deadline, meet, met, meet delivery, did meet, delivery, deadline met",48,0.4,0.6,1.23,77.1
+53,Item sold while out of stock,Stock availability,"stock, product stock, available, sale, didn stock, stock waiting, product sale, saying",46,0.4,0.6,1.13,87
+54,Exchange or refund pending for wrong or faulty item,Cancellations & returns,"defective, came defective, product came, arrived wrong, product arrived, return, doesn long, exchange doesn",46,0.4,0.6,1.2,80.4
+55,Order not received at time of review,Delivery,"merchandise, received merchandise, receive merchandise, waiting merchandise, merchandise waiting, merchandise received, need merchandise, merchandise did",45,0.4,0.6,1.09,91.1
+56,No clear update on order whereabouts,Customer support,"position, need position, like position, know product, need, position delivery, product like, know",44,0.4,0.6,1.11,88.6
+57,Parts or items missing from order,Order fulfillment,"baby, comfort, base, stroller, kit, car, crib, included",43,0.4,0.6,1.26,74.4
+58,Mixed issues with hair care orders,Needs splitting,"shampoo, ml, cream, thermal, bottle, comb, treatment, hair",42,0.4,0.6,1.17,83.3
+59,Delivery delay,Delivery,"delivery delay, delay, delay delivery, delivery, delayed, delayed delivery, delivery delays, delivery delayed",42,0.4,0.6,1.31,69
+60,Mixed issues with remote controls,Needs splitting,"remote, control, controller, remote control, tv, smart, air, work",42,0.4,0.6,1.14,85.7
+61,Order not received at time of review,Delivery,"goods, received goods, receive goods, goods delivered, delivered goods, did receive, knives, went wrong",41,0.4,0.6,1.1,90.2
+62,Wrong product received,Order fulfillment,"wrong product, wrong, received wrong, wrong received, came wrong, product received, product product, product came",40,0.4,0.5,1.18,82.5
+63,Mixed issues with rug orders,Needs splitting,"rug, carpet, size, wrong measurements, 50, bedroom, traditional, clothes",40,0.4,0.5,1.2,80
+64,Mixed issues with toner orders,Needs splitting,"toner, printer, hp, tonner, black, yellow, printing, yield",39,0.4,0.5,1.28,71.8
+65,Order not received at time of review,Delivery,"são, rio, são paulo, paulo, live, brazil, sp, returned são",38,0.4,0.5,1.21,78.9
+66,Mixed issues in Baratheon orders,Needs splitting,"baratheon, baratheon website, partners, ok, partner, buying baratheon, baratheon product, store contact",38,0.4,0.5,1.16,84.2
+67,Order not received at time of review,Delivery,"arrived product, product arrived, arrived, product hasn, far product, hasn arrived, arrived day, hasn",37,0.3,0.5,1.16,83.8
+68,Mixed issues with scissors and grooming kits,Needs splitting,"scissors, razor, wire, scissors kit, cutting, blade, defect, kit",36,0.3,0.5,1.19,80.6
+69,Mixed feedback on delivery speed and product quality,Needs splitting,"fast, slow, speed, fast delivery, delivery fast, fast product, delivery, faster",36,0.3,0.5,1.44,55.6
+70,Mixed concerns about perfume authenticity and quality,Needs splitting,"perfume, fragrance, counterfeit, smell, box, using, sealed, fixation",36,0.3,0.5,1.28,72.2
+71,Product return requested,Cancellations & returns,"return, return product, want return, want, formula, bought want, return want, product want",36,0.3,0.5,1.14,86.1
+72,Mixed issues with mat and mosquito net orders,Needs splitting,"mat, mosquito, mats, mosquito net, net, bought mat, pvc, rubber",34,0.3,0.5,1.29,70.6
+73,Order still missing after weeks of waiting,Delivery,"hasn, hasn arrived, month, product hasn, month ago, ago, month placed, arrived month",34,0.3,0.5,1.21,79.4
+74,Conflicting reports on meeting delivery deadlines,Needs splitting,"deadline, deadline deadline, day deadline, deadline met, met, 23 far, gave deadline, deadline given",34,0.3,0.5,1.24,76.5
+75,Order not received at time of review,Delivery,"product haven, haven received, received product, haven, assess haven, received, assess, time haven",32,0.3,0.4,1.16,84.4
+76,Mixed issues with cookware orders,Needs splitting,"lid, pan, pot, grill, arrived broken, broken, pan came, cooking",32,0.3,0.4,1.34,65.6
+77,Mixed issues with toy orders,Needs splitting,"doll, daughter, toy, series, inmetro, bros, inmetro seal, single box",32,0.3,0.4,1.22,78.1
+78,Product arrived defective,Product quality,"defective product, defective, product defective, came defective, defect, defect product, product came, came defect",32,0.3,0.4,1.25,75
+79,Mixed issues with supplement orders,Needs splitting,"whey, chocolate, shaker, universal, rage, bought universal, taste, ordered",31,0.3,0.4,1.26,74.2
+80,Card charged for canceled or undelivered order,Refunds & billing,"card, credit card, credit, refund, canceled, stock, refunded card, charged credit",30,0.3,0.4,1.03,96.7
+81,Order not received at time of review,Delivery,"receive product, did receive, product did, receive, did, website listed, good didn, product website",30,0.3,0.4,1.07,93.3
+82,Order not received at time of review,Delivery,"did receive, receive product, product did, receive, receive products, did, simply did, products did",30,0.3,0.4,1.07,93.3
+83,Order still missing after weeks of waiting,Delivery,"ago haven, haven received, ago, haven, received product, month, month haven, days ago",29,0.3,0.4,1.07,93.1
+84,Wrong model received,Order fulfillment,"model, bought model, model sent, machine, model came, model received, match model, sent model",29,0.3,0.4,1.21,79.3
+85,Customer complaint remains unresolved,Customer support,"solution, problem, resolve, resolved, problem resolved, try solve, contacted solution, solve",28,0.3,0.4,1.07,92.9
+86,Mixed issues with audio equipment,Needs splitting,"headphones, mp3, player, sound, headphone, bought headphones, radio, don work",27,0.3,0.4,1.22,77.8
+87,Wrong voltage received,Order fulfillment,"voltage, 220, 110v, 110, wrong voltage, volt, 127v, voltage came",27,0.3,0.4,1.15,85.2
+88,Mixed feedback on delivery timing and item received,Needs splitting,"delivered time, time, time product, time time, arrive time, features, product features, delivery time",26,0.2,0.4,1.54,46.2
+89,Customer still requesting delivery,Delivery,"want product, request delivery, product want, want, want receive, delivery product, like receive, product need",26,0.2,0.4,1.12,88.5
+90,Poor fabric quality,Product quality,"fabric, material, quality, didn like, material photo, photo, looks, product fabric",25,0.2,0.3,1.32,68
+91,Payment collected before order received,Refunds & billing,"paid installment, installment, paid, paid installments, installments, don receive, installment product, paying",25,0.2,0.3,1.12,88
+92,Mixed issues with pendant light orders,Needs splitting,"pendant, ceiling, delivered units, units order, yellow pendant, yellow, ordered sets, bought yellow",24,0.2,0.3,1.17,83.3
+93,No comment or opinion given,No specific issue,"comments, opinion, prefer, say, comment, comments don, received comments, opinion soon",24,0.2,0.3,1.04,95.8
+94,Order not received at time of review,Delivery,"product delivered, delivered product, delivered date, delivered, date product, day product, mentioned product, delivered left",23,0.2,0.3,1.09,91.3
+95,Mixed issues with chandelier orders,Needs splitting,"chandeliers, bought chandeliers, ball, half, expecting, came completely, pendant, completely",22,0.2,0.3,1.23,77.3
+96,Fewer units received than ordered,Order fulfillment,"tires, tire, inch, rim, 17, 90, 19, rear",22,0.2,0.3,1.41,59.1
+97,Item sold while out of stock,Stock availability,"available, unavailable, product available, product unavailable, notify product, unavailable product, longer available, notify",22,0.2,0.3,1.14,86.4
+98,Wrong product received,Order fulfillment,"bought product, product sent, tab, waterfall, product received, dissatisfied bought, bought, outraged",20,0.2,0.3,1,100
+99,Customer requests an expected delivery date,Customer support,"like know, know, know receive, know product, like response, like, receive like, receive",20,0.2,0.3,1.1,90
+-1,Unclassified,,,3315,30.9,,1.19,81

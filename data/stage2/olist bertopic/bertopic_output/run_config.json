@@ -1,0 +1,37 @@
+{
+  "created_at": "2026-12-07T11:31:22",
+  "input_file": "/content/translated_reviews.csv",
+  "encoding_used": "utf-8-sig",
+  "settings": {
+    "MAX_SCORE": 2,
+    "MIN_WORDS": 2,
+    "EMBEDDING_MODEL": "all-MiniLM-L6-v2",
+    "MIN_CLUSTER_SIZE": 20,
+    "NR_TOPICS": null,
+    "RANDOM_STATE": 42,
+    "N_NEAREST": 5,
+    "N_RANDOM": 5
+  },
+  "counts": {
+    "rows_total": 98673,
+    "rows_by_status": {
+      "excluded_empty": 57925,
+      "excluded_score_above_max": 29910,
+      "analyzed": 10723,
+      "excluded_too_short": 115
+    },
+    "low_score_reviews_without_comment": 3656,
+    "analyzed_comments": 10723,
+    "unclassified_comments": 3315,
+    "problems_found": 100
+  },
+  "model_format": "safetensors",
+  "versions": {
+    "bertopic": "0.17.4",
+    "sentence-transformers": "5.7.0",
+    "umap-learn": "0.5.12",
+    "hdbscan": "0.8.44",
+    "pandas": "2.2.3",
+    "numpy": "2.4.6"
+  }
+}
