@@ -126,10 +126,11 @@ def review_examples(year: PurchaseYear = None):
     condition, params = purchase_filter(year)
     result = run_query(f"""
         SELECT TO_CHAR(order_purchase_timestamp, 'YYYY-MM') AS month,
-               m.review_score, delay_days, SUBSTR(r.review_comment_message, 1, 240) AS excerpt
+               m.review_score, delay_days, SUBSTR(TRIM(r.review_comment_message_en), 1, 240) AS excerpt
         FROM order_metrics m JOIN order_reviews r USING (order_id)
         WHERE delay_days > 0 AND m.review_score IS NOT NULL
-              AND TRIM(r.review_comment_message) <> '' AND {condition}
+              AND r.translation_status = 'translated'
+              AND TRIM(r.review_comment_message_en) <> '' AND {condition}
         ORDER BY order_purchase_timestamp DESC, m.order_id LIMIT 3
     """, params)
     return result.to_dict(orient="records")
