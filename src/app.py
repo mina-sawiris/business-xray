@@ -48,6 +48,34 @@ def get_overview(year: PurchaseYear = None):
     return summary
 
 
+
+@app.get("/api/commerce")
+def commerce(year: PurchaseYear = None):
+    condition, params = purchase_filter(year)
+    result = run_query(f"""
+        WITH period AS (
+            SELECT order_id, is_sale, item_value, review_score
+            FROM order_metrics WHERE {condition}
+        ), reach AS (
+            SELECT COUNT(DISTINCT c.customer_unique_id) AS customers
+            FROM period JOIN orders USING (order_id) JOIN customers c USING (customer_id)
+        ), catalog AS (
+            SELECT COUNT(DISTINCT i.product_id) AS products,
+                   COUNT(DISTINCT i.seller_id) AS sellers
+            FROM period JOIN order_items i USING (order_id)
+        )
+        SELECT COUNT(*) AS orders,
+               COALESCE(SUM(item_value) FILTER (WHERE is_sale), 0) AS sales,
+               AVG(item_value) FILTER (WHERE is_sale) AS average_order_value,
+               COUNT(review_score) AS rated_orders,
+               (SELECT customers FROM reach) AS customers,
+               (SELECT products FROM catalog) AS products,
+               (SELECT sellers FROM catalog) AS sellers
+        FROM period
+    """, params)
+    return result.astype(object).where(result.notna(), None).to_dict(orient="records")[0]
+
+
 @app.get("/api/orders/monthly")
 def get_monthly_orders(year: PurchaseYear = None):
     condition, params = purchase_filter(year)
