@@ -97,14 +97,14 @@ function ReviewExamples({ rows }) {
   return (
     <section className="panel">
       <h2>Reviews from late deliveries</h2>
-      <p>Latest written reviews in the selected period, shown in the original Portuguese.</p>
+      <p>Reviews translated from Portuguese to English, from the most recent late orders in the selected period with a translation available.</p>
       <div className="quotes">{rows.map((row, index) => (
         <article key={index}><strong>{row.review_score} / 5</strong>
           <small>{row.month} · {row.delay_days} {row.delay_days === 1 ? 'day' : 'days'} late</small>
-          <blockquote lang="pt-BR">{row.excerpt}{row.excerpt.length === 240 ? '…' : ''}</blockquote>
+          <blockquote lang="en">{row.excerpt}{row.excerpt.length === 240 ? '…' : ''}</blockquote>
         </article>
       ))}</div>
-      {!rows.length && <p>No written reviews from late deliveries for this period.</p>}
+      {!rows.length && <p>No translated reviews from late deliveries in this period.</p>}
     </section>
   )
 }
