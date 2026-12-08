@@ -85,7 +85,7 @@ function CategoryTable({ rows }) {
         <thead><tr><th scope="col">Product category</th><th scope="col">Orders</th>
           <th scope="col">Late deliveries</th><th scope="col">Avg. rating</th></tr></thead>
         <tbody>{sorted.map(row => <tr key={row.category}>
-          <th scope="row">{row.category.replaceAll('_', ' ')}</th>
+          <th scope="row">{(row.category ?? 'Uncategorized').replaceAll('_', ' ')}</th>
           <td>{number.format(row.orders)}</td><td>{rate(row) == null ? '—' : percent.format(rate(row))}</td>
           <td>{score(row.avg_score)}</td></tr>)}</tbody>
       </table></div> : <p>No categories for this period.</p>}
@@ -97,14 +97,14 @@ function ReviewExamples({ rows }) {
   return (
     <section className="panel">
       <h2>Reviews from late deliveries</h2>
-      <p>Latest written reviews in the selected period, shown in the original Portuguese.</p>
+      <p>Reviews translated from Portuguese to English, from the most recent late orders in the selected period with a translation available.</p>
       <div className="quotes">{rows.map((row, index) => (
         <article key={index}><strong>{row.review_score} / 5</strong>
           <small>{row.month} · {row.delay_days} {row.delay_days === 1 ? 'day' : 'days'} late</small>
-          <blockquote lang="pt-BR">{row.excerpt}{row.excerpt.length === 240 ? '…' : ''}</blockquote>
+          <blockquote lang="en">{row.excerpt}{row.excerpt.length === 240 ? '…' : ''}</blockquote>
         </article>
       ))}</div>
-      {!rows.length && <p>No written reviews from late deliveries for this period.</p>}
+      {!rows.length && <p>No translated reviews from late deliveries in this period.</p>}
     </section>
   )
 }
@@ -145,7 +145,52 @@ function Dashboard({ year }) {
   )
 }
 
-function Overview() {
+
+const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'BRL' })
+
+function Commerce({ year }) {
+  const [data, setData] = useState(null)
+  const [error, setError] = useState(false)
+  useEffect(() => {
+    const controller = new AbortController()
+    const query = year ? '?year=' + year : ''
+    Promise.all(['/api/commerce', '/api/orders/monthly', '/api/categories/performance']
+      .map(path => read(path + query, controller.signal)))
+      .then(([summary, months, categories]) => {
+        if (!controller.signal.aborted) setData({ summary, months, categories })
+      })
+      .catch(() => { if (!controller.signal.aborted) setError(true) })
+    return () => controller.abort()
+  }, [year])
+  if (error) return <p role="alert">Commerce data could not be loaded. Refresh to retry.</p>
+  if (!data) return <p role="status">Loading commerce data…</p>
+  const { summary, months, categories } = data
+  return <>
+    <div className="cards commerceCards">
+      <section><h2>Gross item sales</h2><b>{money.format(summary.sales)}</b><p>Merchandise value before freight</p></section>
+      <section><h2>Orders placed</h2><b>{number.format(summary.orders)}</b><p>Across all order statuses</p></section>
+      <section><h2>Average order value</h2><b>{summary.average_order_value == null ? '—' : money.format(summary.average_order_value)}</b><p>Merchandise value per sale</p></section>
+    </div>
+    <p className="salesNote">Sales include orders with items and exclude canceled and unavailable orders. All amounts are in Brazilian reais.</p>
+    <div className="marketGrid">
+      <MonthlyOrders months={months} />
+      <section className="panel"><h2>Leading product categories</h2><p>Ranked by distinct orders. An order can include several categories.</p>
+        <ol className="categoryRanks">{categories.slice(0,5).map(row => <li key={row.category ?? 'Uncategorized'}>
+          <div><span>{(row.category ?? 'Uncategorized').replaceAll('_', ' ')}</span><strong>{number.format(row.orders)}</strong></div>
+          <div className="rankTrack"><i style={{width: (100 * row.orders / categories[0].orders) + '%'}} /></div>
+        </li>)}</ol>
+        {!categories.length && <p>No categories in this period.</p>}
+      </section>
+    </div>
+    <section className="panel footprint"><h2>Inside the database</h2>
+      <p>Each order links a buyer to order items, products and sellers. Reviews link back to the same order, so you can trace a business trend to customer feedback.</p>
+      <dl>{[['Distinct buyers', summary.customers], ['Products ordered', summary.products], ['Sellers on orders', summary.sellers], ['Rated orders', summary.rated_orders]].map(([label, value]) =>
+        <div key={label}><dt>{label}</dt><dd>{number.format(value)}</dd></div>)}</dl>
+    </section>
+  </>
+}
+
+function Overview({ delivery }) {
   const [year, setYear] = useState('')
   const [years, setYears] = useState([])
   const [yearError, setYearError] = useState(false)
@@ -157,7 +202,9 @@ function Overview() {
   }, [])
   return (
     <main>
-      <header><div><p className="brand">Business X-Ray</p><h1>Commerce overview</h1></div>
+      <header className="overviewHero"><div><p className="brand">Business X-Ray</p>
+        <h1>{delivery ? 'Delivery analytics' : 'Commerce overview'}</h1>
+        <p className="intro">{delivery ? 'Explore delivery timing and how customer ratings vary with the delivery outcome.' : 'Business X-Ray connects orders, products and customer reviews from Brazil’s Olist marketplace to show what sells, who buys and what customers experience.'}</p></div>
         <label>Purchase year
           <select value={year} onChange={event => setYear(event.target.value)}>
             <option value="">All years</option>
@@ -166,7 +213,7 @@ function Overview() {
         </label>
       </header>
       {yearError && <p role="alert">Year options could not be loaded. Refresh to retry.</p>}
-      <Dashboard key={year} year={year} />
+      {delivery ? <Dashboard key={year} year={year} /> : <Commerce key={year} year={year} />}
     </main>
   )
 }
@@ -180,11 +227,13 @@ export default function App() {
     return () => window.removeEventListener('hashchange', navigate)
   }, [])
   const complaints = page === '#complaints'
+  const delivery = page === '#delivery'
   return <>
     <nav className="pageNav" aria-label="Dashboard pages">
-      <a href="#overview" aria-current={complaints ? undefined : 'page'}>Commerce overview</a>
+      <a href="#overview" aria-current={complaints || delivery ? undefined : 'page'}>Commerce overview</a>
       <a href="#complaints" aria-current={complaints ? 'page' : undefined}>Customer complaints</a>
+      <a href="#delivery" aria-current={delivery ? 'page' : undefined}>Delivery analytics</a>
     </nav>
-    {complaints ? <Complaints read={read} /> : <Overview />}
+    {complaints ? <Complaints read={read} /> : <Overview delivery={delivery} />}
   </>
 }

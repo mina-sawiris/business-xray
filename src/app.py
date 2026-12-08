@@ -48,6 +48,34 @@ def get_overview(year: PurchaseYear = None):
     return summary
 
 
+
+@app.get("/api/commerce")
+def commerce(year: PurchaseYear = None):
+    condition, params = purchase_filter(year)
+    result = run_query(f"""
+        WITH period AS (
+            SELECT order_id, is_sale, item_value, review_score
+            FROM order_metrics WHERE {condition}
+        ), reach AS (
+            SELECT COUNT(DISTINCT c.customer_unique_id) AS customers
+            FROM period JOIN orders USING (order_id) JOIN customers c USING (customer_id)
+        ), catalog AS (
+            SELECT COUNT(DISTINCT i.product_id) AS products,
+                   COUNT(DISTINCT i.seller_id) AS sellers
+            FROM period JOIN order_items i USING (order_id)
+        )
+        SELECT COUNT(*) AS orders,
+               COALESCE(SUM(item_value) FILTER (WHERE is_sale), 0) AS sales,
+               AVG(item_value) FILTER (WHERE is_sale) AS average_order_value,
+               COUNT(review_score) AS rated_orders,
+               (SELECT customers FROM reach) AS customers,
+               (SELECT products FROM catalog) AS products,
+               (SELECT sellers FROM catalog) AS sellers
+        FROM period
+    """, params)
+    return result.astype(object).where(result.notna(), None).to_dict(orient="records")[0]
+
+
 @app.get("/api/orders/monthly")
 def get_monthly_orders(year: PurchaseYear = None):
     condition, params = purchase_filter(year)
@@ -98,10 +126,11 @@ def review_examples(year: PurchaseYear = None):
     condition, params = purchase_filter(year)
     result = run_query(f"""
         SELECT TO_CHAR(order_purchase_timestamp, 'YYYY-MM') AS month,
-               m.review_score, delay_days, SUBSTR(r.review_comment_message, 1, 240) AS excerpt
+               m.review_score, delay_days, SUBSTR(TRIM(r.review_comment_message_en), 1, 240) AS excerpt
         FROM order_metrics m JOIN order_reviews r USING (order_id)
         WHERE delay_days > 0 AND m.review_score IS NOT NULL
-              AND TRIM(r.review_comment_message) <> '' AND {condition}
+              AND r.translation_status = 'translated'
+              AND TRIM(r.review_comment_message_en) <> '' AND {condition}
         ORDER BY order_purchase_timestamp DESC, m.order_id LIMIT 3
     """, params)
     return result.to_dict(orient="records")
