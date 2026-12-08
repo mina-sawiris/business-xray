@@ -108,3 +108,7 @@ main { padding-top: 22px; }
   .footprint dl { grid-template-columns: repeat(2,1fr); }
   .pageNav a { font-size: .82rem; padding: 6px 10px; }
 }
+
+.issueList button[aria-expanded="true"] { background: #e3f2ec; border-color: #19746b; }
+.topicList { list-style: none; margin: 8px 0 12px 12px; padding: 0 0 0 10px; border-left: 2px solid #a8c27b; }
+.topicList button { font-size: .9rem; }
