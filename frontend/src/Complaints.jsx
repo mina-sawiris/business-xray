@@ -1,3 +1,4 @@
+import ComplaintChat from './ComplaintChat.jsx'
 import { useEffect, useState } from 'react'
 import './complaints.css'
 
@@ -149,6 +150,7 @@ export default function Complaints({ read }) {
       <p>Written reviews rated 1 or 2 stars · grouped by topic with BERTopic</p></div>
       <Ask filters={filters} selection={selection} question="Give me an overview of the main customer complaints and what drives them." >Ask AI about this page</Ask></header>
     <FilterBar filters={filters} setFilters={changeFilters} options={options} />
+    <ComplaintChat key={JSON.stringify([filters, selection])} filters={filters} selection={selection} />
     {failed ? <p role="alert">Complaint data could not be loaded. Refresh to retry.</p> :
       !data || !cats ? <p role="status">Loading complaint data…</p> : <>
         <div className="cards">
