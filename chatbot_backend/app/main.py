@@ -96,7 +96,8 @@ def chat(req: ChatRequest, request: Request) -> Dict[str, Any]:
     if not limiter.allow(ip):
         raise HTTPException(status_code=429, detail="Too many requests. Please wait a minute.")
 
-    toolbox = Toolbox(db.fetch_all, max_rows=settings.max_rows, forced_seller_id=req.seller_id)
+    toolbox = Toolbox(db.fetch_all, max_rows=settings.max_rows, forced_seller_id=req.seller_id,
+                      allow_custom_sql=settings.allow_custom_sql)
     try:
         result = run_agent(
             request.app.state.client,

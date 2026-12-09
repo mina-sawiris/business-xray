@@ -5,8 +5,8 @@ This standalone FastAPI service accepts POST /chat with a message and optional h
 ## Neon setup
 
 1. As the database owner, run sql/02_views.sql in the Neon SQL Editor. It reads public.order_reviews, public.complaint_topics and public.order_items. Both views retain diagnostic categories so analytical coverage can be measured.
-2. For a new chatbot login, follow sql/01_readonly_role.sql after creating the views. Replace the placeholder password before executing the script. If chatbot_readonly already exists, skip CREATE ROLE. The custom SQL tool assumes its login can read only the two reporting views. Keep the existing dashboard and agent connection settings separate.
-3. In Neon Connect, select the correct branch, database and chatbot_readonly role. Copy its pooled connection URL including SSL settings.
+2. With the existing xray_agent login, run the following as the view owner: `GRANT SELECT ON public.v_problem_catalog, public.v_review_problems TO xray_agent;`
+3. Reuse the server-side AGENT_DATABASE_URL for the fixed reporting tools. Optionally, a separate CHATBOT_DATABASE_URL for the restricted two-view role from sql/01_readonly_role.sql takes precedence and enables model-written SQL outside seller-scoped chats.
 4. Check the saved run in Neon:
 
 ~~~sql
@@ -33,7 +33,7 @@ Fill the server-side .env file:
 
 | Key | Value |
 |---|---|
-| CHATBOT_DATABASE_URL | Pooled Neon URL for the two-view read-only login |
+| AGENT_DATABASE_URL | Existing pooled Neon URL for xray_agent |
 | LLM_API_KEY | Key for your Azure Foundry resource |
 | LLM_BASE_URL | https://business-xray-ai.services.ai.azure.com/openai/v1/ |
 | LLM_MODEL | Actual deployment name, currently gpt-4.1-mini |

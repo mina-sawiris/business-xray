@@ -51,10 +51,12 @@ def _where(parts: List[str]) -> str:
 
 
 class Toolbox:
-    def __init__(self, fetch_all: FetchAll, *, max_rows: int = 200, forced_seller_id: Optional[str] = None):
+    def __init__(self, fetch_all: FetchAll, *, max_rows: int = 200, forced_seller_id: Optional[str] = None,
+                 allow_custom_sql: bool = True):
         if forced_seller_id is not None and not _SELLER_RE.match(forced_seller_id):
             raise ValueError("invalid forced_seller_id")
         self._q = fetch_all
+        self.allow_custom_sql = allow_custom_sql and not forced_seller_id
         self.max_rows = max_rows
         self.forced_seller_id = forced_seller_id
 
@@ -245,12 +247,12 @@ class Toolbox:
             "get_trend": self.get_trend,
             "list_problems": self.list_problems,
         }
-        if not self.forced_seller_id:                  # free SQL could read other sellers' rows
+        if self.allow_custom_sql:
             tools["run_sql"] = self.run_sql
         return tools
 
     def schemas(self) -> List[Dict[str, Any]]:
-        return tool_schemas(include_run_sql=not self.forced_seller_id,
+        return tool_schemas(include_run_sql=self.allow_custom_sql,
                             seller_scoped=bool(self.forced_seller_id))
 
 

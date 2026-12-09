@@ -20,6 +20,7 @@ class Settings:
     database_url: str
     llm_api_key: str
     llm_model: str
+    allow_custom_sql: bool = False
     llm_base_url: Optional[str] = None
     llm_temperature: Optional[float] = None
     allowed_origins: Tuple[str, ...] = ("http://localhost:3000", "http://localhost:5173")
@@ -31,12 +32,14 @@ class Settings:
 
 
 def load_settings() -> Settings:
-    required = ("CHATBOT_DATABASE_URL", "LLM_API_KEY", "LLM_MODEL")
+    database_key = "CHATBOT_DATABASE_URL" if os.getenv("CHATBOT_DATABASE_URL") else "AGENT_DATABASE_URL"
+    required = (database_key, "LLM_API_KEY", "LLM_MODEL")
     missing = [n for n in required if not os.environ.get(n)]
     if missing:
         raise RuntimeError("Missing environment variables: " + ", ".join(missing))
     return Settings(
-        database_url=os.environ["CHATBOT_DATABASE_URL"],
+        database_url=os.environ[database_key],
+        allow_custom_sql=database_key == "CHATBOT_DATABASE_URL",
         llm_api_key=os.environ["LLM_API_KEY"],
         llm_model=os.environ["LLM_MODEL"],
         llm_base_url=os.environ.get("LLM_BASE_URL") or None,
