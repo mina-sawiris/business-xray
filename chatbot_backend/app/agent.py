@@ -11,7 +11,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List, Optional
 
-from .errors import ToolError
+from .errors import ReportingError, ToolError
 from .safety import to_jsonable
 
 log = logging.getLogger("xray.agent")
@@ -75,6 +75,8 @@ def _run_tool_call(call: Any, registry: Dict[str, Callable[..., Any]], trace: Li
         entry["ok"] = True
         entry["summary"] = _summary(result)
         payload = json.dumps(result, ensure_ascii=False, default=to_jsonable)
+    except ReportingError:
+        raise
     except ToolError as exc:
         entry["error"] = str(exc)
         payload = json.dumps({"error": str(exc)}, ensure_ascii=False)

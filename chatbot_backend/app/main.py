@@ -51,11 +51,10 @@ def get_categories() -> List[str]:
 async def lifespan(app: FastAPI):
     from openai import OpenAI           # works with any OpenAI-compatible provider via LLM_BASE_URL
 
-    db.init_pool(settings.database_url, settings.sql_timeout_ms)
     app.state.client = OpenAI(api_key=settings.llm_api_key, base_url=settings.llm_base_url,
                               timeout=60, max_retries=2)
     yield
-    db.close_pool()
+    app.state.client.close()
 
 
 app = FastAPI(title="Business X-Ray chatbot", lifespan=lifespan)
@@ -130,6 +129,18 @@ def health() -> Dict[str, str]:
     return {"status": "ok"}
 
 
+@app.get("/api/chat")
+def check_reporting():
+    """Exercise both views and the actual overview tool without an Azure model call."""
+    try:
+        toolbox = Toolbox(db.fetch_all, allow_custom_sql=False)
+        toolbox.list_categories()
+        toolbox.get_problem_summary(top_n=1)
+    except db.ReportingError as exc:
+        raise HTTPException(503, detail=str(exc)) from None
+    return {"reporting": "ready"}
+
+
 @app.post("/api/chat")
 @app.post("/chat")
 def chat(req: ChatRequest, request: Request) -> Dict[str, Any]:
@@ -154,6 +165,8 @@ def chat(req: ChatRequest, request: Request) -> Dict[str, Any]:
             max_steps=settings.max_steps,
             temperature=settings.llm_temperature,
         )
+    except db.ReportingError as exc:
+        raise HTTPException(503, detail=str(exc)) from None
     except Exception:
         log.exception("Agent failed")
         raise HTTPException(status_code=502, detail="The assistant is temporarily unavailable.")

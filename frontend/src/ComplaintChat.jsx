@@ -37,6 +37,10 @@ export default function ComplaintChat({ filters, selection }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({message, filters: scope, history: history.slice(-10).map(turn => ({...turn, content: turn.content.slice(0, 4000)}))}),
       })
+      if (response.status === 503) {
+        const failure = await response.json().catch(() => ({}))
+        throw new Error(typeof failure.detail === 'string' ? failure.detail : 'The reporting service is unavailable.')
+      }
       if (!response.ok) throw new Error(response.status === 429 ? 'Please wait a minute and try again.' : 'The assistant could not answer. Please retry.')
       const data = await response.json()
       if (!data.answer) throw new Error('The assistant returned an empty answer.')

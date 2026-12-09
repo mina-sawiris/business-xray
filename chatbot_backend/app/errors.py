@@ -3,3 +3,7 @@
 
 class ToolError(ValueError):
     """Raised by a tool when the request is invalid. The message is returned to the LLM."""
+
+
+class ReportingError(RuntimeError):
+    """Safe diagnosis for a failed reporting query or connection."""
