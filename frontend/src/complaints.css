@@ -1,0 +1,21 @@
+.filterBar { display:flex; flex-wrap:wrap; gap:14px; align-items:end; margin-bottom:18px; padding:14px 18px; background:white; border:1px solid #d9e3e0; border-radius:12px; }
+.filterBar label { flex-direction:column; align-items:flex-start; gap:4px; font-size:.82rem; }
+.filterBar button, .askButton { font:inherit; cursor:pointer; border:1px solid #19746b; background:white; color:#12675f; border-radius:6px; padding:8px 12px; }
+.askButton { background:#12675f; color:white; }
+.askButton:hover { background:#0e544e; }
+.funnelRow { display:grid; grid-template-columns:minmax(160px,2fr) 3fr auto; gap:14px; align-items:center; margin-top:10px; font-size:.9rem; }
+.funnelRow .track { height:12px; }
+.issueList .track { margin-top:6px; height:6px; }
+.issueList button > span { flex:1; min-width:0; }
+.issueList button { align-items:flex-start; }
+.topicList { list-style:none; padding:6px 0 4px 14px; }
+.topicList button { width:100%; display:flex; justify-content:space-between; gap:10px; text-align:left; padding:8px 10px; border:1px solid #d9e3e0; border-radius:6px; background:white; font:inherit; cursor:pointer; }
+.topicList li + li { margin-top:4px; }
+.topicList button[aria-pressed="true"] { background:#e3f2ec; border-color:#19746b; }
+.evidenceTools { display:flex; gap:18px; flex-wrap:wrap; margin:10px 0; font-size:.85rem; }
+.evidenceTools label { font-weight:500; }
+.original { color:#485f64; font-size:.92em; }
+.badge { margin-left:8px; padding:1px 8px; border-radius:10px; font-size:.75rem; background:#edf1ef; }
+.badge.late { background:#f6e3d3; color:#7a3f12; }
+.badge.on_time { background:#dcefe8; color:#0e544e; }
+@media(max-width:720px) { .funnelRow { grid-template-columns:1fr auto; } .funnelRow .track { grid-column:1/-1; grid-row:2; } }
