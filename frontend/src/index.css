@@ -53,3 +53,62 @@ tbody th { text-transform: capitalize; font-weight: 550; }
 .quotes small { display: block; }
 blockquote { margin: 10px 0 0; overflow-wrap: anywhere; font-family: Georgia,serif; }
 @media(max-width: 850px) { .charts { grid-template-columns: 1fr; gap: 0; } }
+
+.pageNav { max-width:1320px; margin:auto; padding:16px clamp(16px,4vw,52px) 0; display:flex; gap:18px; flex-wrap:wrap; }
+.pageNav a { color:#485f64; text-decoration:none; padding:6px 0; }
+.pageNav a[aria-current="page"] { color:#12675f; border-bottom:3px solid; font-weight:700; }
+.methodNote { margin:18px 0 0; color:#485f64; }
+.complaintGrid { display:grid; grid-template-columns:minmax(250px,2fr) minmax(0,3fr); gap:16px; align-items:start; }
+.issueList { list-style:none; padding:0; max-height:64vh; overflow:auto; }
+.issueList button,.reviewPages button { font:inherit; background:white; color:inherit; cursor:pointer; border:1px solid #d9e3e0; border-radius:6px; padding:10px; }
+.issueList button { width:100%; display:flex; justify-content:space-between; align-items:center; text-align:left; gap:10px; }
+.issueList li + li { margin-top:5px; }
+.issueList button[aria-pressed="true"] { background:#e3f2ec; border-color:#19746b; }
+.issueList small,.reviewEntry small { display:block; }
+.reviewEntry { border-top:1px solid #d9e3e0; padding:14px 0; overflow-wrap:anywhere; }
+.reviewEntry blockquote { margin-bottom:8px; }
+.reviewPages { display:flex; align-items:center; justify-content:space-between; }
+.reviewPages button:disabled { opacity:.5;cursor:default; }
+@media(max-width:720px) { .complaintGrid { grid-template-columns:1fr; gap:0; } .issueList { max-height:38vh; } }
+
+:root { background: #f5f4ed; color: #18382e; }
+.pageNav { gap: 6px; padding-top: 24px; }
+.pageNav a { padding: 8px 15px; border-radius: 999px; font-size: .9rem; font-weight: 600; }
+.pageNav a:hover { background: #e4e8dc; }
+.pageNav a[aria-current="page"] { color: white; background: #214d3f; border: 0; }
+main { padding-top: 22px; }
+.overviewHero { border: 0; border-radius: 20px; color: #fffef4; padding: clamp(22px,4vw,48px); background: linear-gradient(115deg,#183d31 35%,#315d48); }
+.overviewHero .brand { color: #c4e588; letter-spacing: .06em; }
+.overviewHero h1 { font-family: Georgia, serif; font-weight: 500; line-height: 1.1; margin: 12px 0; font-size: clamp(2.4rem,5vw,4.5rem); }
+.overviewHero .intro { max-width: 66ch; color: #e3eddf; }
+.overviewHero label { align-items: flex-start; flex-direction: column; color: #e3eddf; font-size: .85rem; }
+.overviewHero select { color: #18382e; }
+.cards section,.panel { border-color: #d8dfd1; box-shadow: 0 3px 12px #253e2a08; }
+.commerceCards section { border-top: 0; padding: clamp(18px,2.4vw,30px); }
+.commerceCards section:first-child { background: #e1efbd; }
+.commerceCards b { display: block; margin: 6px 0; font-size: clamp(1.55rem,3vw,2.55rem); }
+.salesNote { font-size: .82rem; color: #516357; margin: 12px 2px 0; }
+.marketGrid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; }
+.marketGrid .panel,.footprint { padding: clamp(18px,2.4vw,30px); }
+.marketGrid h2,.footprint h2 { margin-bottom: 5px; }
+.marketGrid .trend { height: 190px; background: repeating-linear-gradient(to top,#dfe7dc 0 1px,transparent 1px 25%); }
+.trend button i { background: #81a78c; }
+.categoryRanks { list-style: none; margin: 18px 0 0; padding: 0; }
+.categoryRanks li + li { margin-top: 10px; }
+.categoryRanks li > div:first-child { display: flex; justify-content: space-between; gap: 8px; text-transform: capitalize; }
+.rankTrack { background: #edf1e4; height: 5px; margin-top: 4px; border-radius: 5px; }
+.rankTrack i { display: block; height: 100%; background: #64834a; border-radius: inherit; }
+.footprint dl { display: grid; grid-template-columns: repeat(4,1fr); gap: 18px; margin: 22px 0 0; }
+.footprint dl div { border-left: 3px solid #a8c27b; padding-left: 12px; }
+.footprint dt { color: #486052; font-size: .88rem; }
+.footprint dd { margin: 0; font-size: 1.65rem; font-weight: 650; }
+:focus-visible { outline: 3px solid #cb762d; outline-offset: 3px; }
+@media(max-width: 760px) {
+  .marketGrid { grid-template-columns: 1fr; gap: 0; }
+  .footprint dl { grid-template-columns: repeat(2,1fr); }
+  .pageNav a { font-size: .82rem; padding: 6px 10px; }
+}
+
+.issueList button[aria-expanded="true"] { background: #e3f2ec; border-color: #19746b; }
+.topicList { list-style: none; margin: 8px 0 12px 12px; padding: 0 0 0 10px; border-left: 2px solid #a8c27b; }
+.topicList button { font-size: .9rem; }

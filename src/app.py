@@ -1,16 +1,19 @@
+import os
+from contextlib import closing
 from datetime import date
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import FastAPI, Query
+import psycopg2
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.staticfiles import StaticFiles
 
 if __package__:
-    from .db.connection import run_query
     from .complaints import router as complaints_router
+    from .db.connection import run_query
 else:  # Vercel starts app:app from the src service root.
-    from db.connection import run_query
     from complaints import router as complaints_router
+    from db.connection import run_query
 
 app = FastAPI(title="Business X-Ray")
 PurchaseYear = Annotated[int | None, Query(ge=1, le=9998)]
@@ -23,6 +26,30 @@ def purchase_filter(year):
         "order_purchase_timestamp >= :start AND order_purchase_timestamp < :stop",
         {"start": date(year, 1, 1), "stop": date(year + 1, 1, 1)},
     )
+
+
+@app.get("/api/agent/health")
+def agent_health():
+    url = os.getenv("AGENT_DATABASE_URL")
+    if not url:
+        raise HTTPException(503, "Agent connection is not configured.")
+    try:
+        with closing(psycopg2.connect(url, connect_timeout=5)) as conn, conn.cursor() as cur:
+            cur.execute("""
+                SELECT current_user = 'xray_agent'
+                   AND has_schema_privilege('public', 'USAGE')
+                   AND bool_and(has_table_privilege(relid, 'SELECT'))
+                   AND NOT bool_or(has_table_privilege(relid, 'INSERT, UPDATE, DELETE, TRUNCATE'))
+                FROM (VALUES ('public.order_items'::regclass),
+                             ('public.sellers'::regclass),
+                             ('public.order_delivery'::regclass)) AS required(relid)
+            """)
+            ready = cur.fetchone()[0]
+    except psycopg2.Error:
+        raise HTTPException(503, "Agent database connection or table check failed.") from None
+    if not ready:
+        raise HTTPException(503, "Check the agent role and its table permissions.")
+    return {"status": "ready"}
 
 
 @app.get("/api/years")
@@ -139,7 +166,6 @@ def review_examples(year: PurchaseYear = None):
 
 
 
-# Complaints endpoints live in complaints.py (Stage 3).
 app.include_router(complaints_router)
 
 
