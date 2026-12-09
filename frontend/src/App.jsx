@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import Complaints from './Complaints.jsx'
 
 const number = new Intl.NumberFormat('en-US')
 const percent = new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 2 })
@@ -143,7 +144,7 @@ function Dashboard({ year }) {
   )
 }
 
-export default function App() {
+function Overview() {
   const [year, setYear] = useState('')
   const [years, setYears] = useState([])
   const [yearError, setYearError] = useState(false)
@@ -167,4 +168,22 @@ export default function App() {
       <Dashboard key={year} year={year} />
     </main>
   )
+}
+
+export default function App() {
+  const [page, setPage] = useState(window.location.hash)
+  useEffect(() => {
+    const navigate = () => setPage(window.location.hash)
+    window.addEventListener('hashchange', navigate)
+    return () => window.removeEventListener('hashchange', navigate)
+  }, [])
+  const complaints = page === '#complaints'
+  return <>
+    <nav className="pageNav" aria-label="Dashboard pages">
+      <a href="#overview" aria-current={complaints ? undefined : 'page'}>Commerce overview</a>
+      {' · '}
+      <a href="#complaints" aria-current={complaints ? 'page' : undefined}>Customer complaints</a>
+    </nav>
+    {complaints ? <Complaints read={read} /> : <Overview />}
+  </>
 }
