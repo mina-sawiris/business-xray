@@ -273,5 +273,5 @@ business-xray/
 - **Mina Sawiris**: integration; BERTopic complaint analysis, Neon database integration, web dashboard (backend and frontend), SQL agent database access, chatbot.
 - **Heba Khattab**: data audit and cleaning; review translation (Azure AI Translator); hand-labelled sentiment sample; Customer Complaints page and API; agent domain guidelines and test cases.
 - **Shahd Amgad**: EDA and KPI metrics; sentiment analysis; text-to-SQL engine and validator.
-- **Neamat**: delivery-outcome and seller-handoff analysis, delivery loader and tests.
-- **Youssef**: database schema and loading; review/rating mismatch audit.
+- **Neamat Hassan**: delivery-outcome and seller-handoff analysis, delivery loader and tests.
+- **Youssef Ghaly**: database schema and loading; review/rating mismatch audit.
