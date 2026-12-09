@@ -9,9 +9,20 @@
       "root": "src",
       "framework": "fastapi",
       "entrypoint": "app:app"
+    },
+    "chatbot": {
+      "root": "chatbot_backend",
+      "framework": "fastapi",
+      "entrypoint": "app.main:app"
     }
   },
   "rewrites": [
+    {
+      "source": "/api/chat",
+      "destination": {
+        "service": "chatbot"
+      }
+    },
     {
       "source": "/api/(.*)",
       "destination": {
