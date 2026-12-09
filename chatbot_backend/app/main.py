@@ -144,7 +144,9 @@ def chat(req: ChatRequest, request: Request) -> Dict[str, Any]:
         result = run_agent(
             request.app.state.client,
             model=settings.llm_model,
-            system_prompt=build_system_prompt(get_categories(), req.seller_id) +\n            ("\\nDashboard filters already applied by the database: " + req.filters.model_dump_json(exclude_none=True)\n             if req.filters else ""),
+            system_prompt=build_system_prompt(get_categories(), req.seller_id) +
+            ("\nDashboard filters already applied by the database: " + req.filters.model_dump_json(exclude_none=True)
+             if req.filters else ""),
             history=sanitize_history(req.history),
             user_message=req.message,
             registry=toolbox.registry(),
