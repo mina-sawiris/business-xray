@@ -162,6 +162,7 @@ def reviews(category: str, problem: str | None = None, after: str = "", strong_o
                r.review_comment_message_en AS comment, r.review_comment_message AS original,
                r.topic_probability, t.problem_name,
                to_char(r.review_creation_date, 'YYYY-MM-DD') AS reviewed,
+               to_char(o.order_purchase_timestamp, 'YYYY-MM-DD') AS purchased,
                to_char(o.order_estimated_delivery_date, 'YYYY-MM-DD') AS promised,
                to_char(o.order_delivered_customer_date, 'YYYY-MM-DD') AS delivered,
                d.delivery_outcome, d.delay_days
