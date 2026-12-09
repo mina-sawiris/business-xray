@@ -1,0 +1,7 @@
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pydantic>=2.5
+psycopg[binary]>=3.2
+psycopg-pool>=3.2
+openai>=1.40
+python-dotenv>=1.0
