@@ -6,9 +6,11 @@ from fastapi import FastAPI, Query
 from fastapi.staticfiles import StaticFiles
 
 if __package__:
+    from .complaints import router as complaints_router
     from .db.connection import run_query
     from .complaints import router as complaints_router
 else:  # Vercel starts app:app from the src service root.
+    from complaints import router as complaints_router
     from db.connection import run_query
     from complaints import router as complaints_router
 
@@ -139,7 +141,6 @@ def review_examples(year: PurchaseYear = None):
 
 
 
-# Complaints endpoints live in complaints.py (Stage 3).
 app.include_router(complaints_router)
 
 

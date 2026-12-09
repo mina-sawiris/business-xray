@@ -113,7 +113,12 @@ function Evidence({ group, query, read, filters }) {
           {row.comment && <blockquote>{row.comment}</blockquote>}
           {original && row.original && <blockquote lang="pt" className="original">{row.original}</blockquote>}
           <small>Topic: {row.problem_name} · match {row.topic_probability == null ? '—' : Math.round(row.topic_probability * 100) + '%'} · Reviewed {row.reviewed ?? '—'}</small>
+<<<<<<< HEAD
           <small>Order {row.order_id} · Expected {row.promised ?? 'unknown'} · Delivered {row.delivered ?? 'unknown'}
+=======
+          <small>Order {row.order_id}</small>
+          <small>Purchased {row.purchased ?? 'unknown'} · Expected delivery {row.promised ?? 'unknown'} · Delivered {row.delivered ?? 'unknown'}
+>>>>>>> 146d4734d780d2d90325f8b941b4f46d088ddbd9
             {row.delivery_outcome && <span className={'badge ' + row.delivery_outcome}>{row.delivery_outcome.replace('_', ' ')}</span>}</small>
         </article>)}
         <div className="reviewPages">
