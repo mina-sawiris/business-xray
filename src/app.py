@@ -1,17 +1,16 @@
-import os
-from contextlib import closing
 from datetime import date
 from pathlib import Path
 from typing import Annotated
 
-import psycopg2
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, Query
 from fastapi.staticfiles import StaticFiles
 
 if __package__:
     from .db.connection import run_query
+    from .complaints import router as complaints_router
 else:  # Vercel starts app:app from the src service root.
     from db.connection import run_query
+    from complaints import router as complaints_router
 
 app = FastAPI(title="Business X-Ray")
 PurchaseYear = Annotated[int | None, Query(ge=1, le=9998)]
@@ -24,30 +23,6 @@ def purchase_filter(year):
         "order_purchase_timestamp >= :start AND order_purchase_timestamp < :stop",
         {"start": date(year, 1, 1), "stop": date(year + 1, 1, 1)},
     )
-
-
-@app.get("/api/agent/health")
-def agent_health():
-    url = os.getenv("AGENT_DATABASE_URL")
-    if not url:
-        raise HTTPException(503, "Agent connection is not configured.")
-    try:
-        with closing(psycopg2.connect(url, connect_timeout=5)) as conn, conn.cursor() as cur:
-            cur.execute("""
-                SELECT current_user = 'xray_agent'
-                   AND has_schema_privilege('public', 'USAGE')
-                   AND bool_and(has_table_privilege(relid, 'SELECT'))
-                   AND NOT bool_or(has_table_privilege(relid, 'INSERT, UPDATE, DELETE, TRUNCATE'))
-                FROM (VALUES ('public.order_items'::regclass),
-                             ('public.sellers'::regclass),
-                             ('public.order_delivery'::regclass)) AS required(relid)
-            """)
-            ready = cur.fetchone()[0]
-    except psycopg2.Error:
-        raise HTTPException(503, "Agent database connection or table check failed.") from None
-    if not ready:
-        raise HTTPException(503, "Check the agent role and its table permissions.")
-    return {"status": "ready"}
 
 
 @app.get("/api/years")
@@ -164,40 +139,8 @@ def review_examples(year: PurchaseYear = None):
 
 
 
-@app.get("/api/complaints")
-def complaints():
-    groups = run_query("""
-        SELECT t.category, t.problem_name, COUNT(DISTINCT r.order_id) AS orders
-        FROM public.order_reviews r
-        JOIN public.complaint_topics t USING (problem_id)
-        WHERE r.review_score IN (1, 2)
-        GROUP BY t.category, t.problem_name
-        ORDER BY orders DESC, t.category, t.problem_name
-    """).to_dict(orient="records")
-    analyzed = sum(row["orders"] for row in groups)
-    unclassified = sum(row["orders"] for row in groups if row["category"] == "Unclassified")
-    named = [row for row in groups if row["category"] not in
-             ("Unclassified", "Needs splitting", "No specific issue")]
-    return {"analyzed": analyzed, "unclassified": unclassified, "groups": named,
-            "unresolved": analyzed - unclassified - sum(row["orders"] for row in named)}
-
-
-@app.get("/api/complaints/reviews")
-def complaint_reviews(category: str, problem: str, after: str = ""):
-    rows = run_query("""
-        SELECT r.order_id, r.review_score, r.review_comment_title_en AS title,
-               r.review_comment_message_en AS comment,
-               to_char(o.order_estimated_delivery_date, 'YYYY-MM-DD') AS promised,
-               to_char(o.order_delivered_customer_date, 'YYYY-MM-DD') AS delivered
-        FROM public.order_reviews r
-        JOIN public.complaint_topics t USING (problem_id)
-        JOIN public.orders o USING (order_id)
-        WHERE r.review_score IN (1, 2) AND r.problem_id >= 0
-          AND t.category NOT IN ('Needs splitting', 'No specific issue', 'Unclassified')
-          AND t.category = :category AND t.problem_name = :problem AND r.order_id > :after
-        ORDER BY r.order_id LIMIT 11
-    """, {"category": category, "problem": problem, "after": after}).to_dict(orient="records")
-    return {"reviews": rows[:10], "next": rows[9]["order_id"] if len(rows) > 10 else None}
+# Complaints endpoints live in complaints.py (Stage 3).
+app.include_router(complaints_router)
 
 
 # Vite serves the UI during development. Render serves its production build here.
