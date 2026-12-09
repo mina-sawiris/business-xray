@@ -9,8 +9,10 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.staticfiles import StaticFiles
 
 if __package__:
+    from .complaints import router as complaints_router
     from .db.connection import run_query
 else:  # Vercel starts app:app from the src service root.
+    from complaints import router as complaints_router
     from db.connection import run_query
 
 app = FastAPI(title="Business X-Ray")
@@ -164,40 +166,7 @@ def review_examples(year: PurchaseYear = None):
 
 
 
-@app.get("/api/complaints")
-def complaints():
-    groups = run_query("""
-        SELECT t.category, t.problem_name, COUNT(DISTINCT r.order_id) AS orders
-        FROM public.order_reviews r
-        JOIN public.complaint_topics t USING (problem_id)
-        WHERE r.review_score IN (1, 2)
-        GROUP BY t.category, t.problem_name
-        ORDER BY orders DESC, t.category, t.problem_name
-    """).to_dict(orient="records")
-    analyzed = sum(row["orders"] for row in groups)
-    unclassified = sum(row["orders"] for row in groups if row["category"] == "Unclassified")
-    named = [row for row in groups if row["category"] not in
-             ("Unclassified", "Needs splitting", "No specific issue")]
-    return {"analyzed": analyzed, "unclassified": unclassified, "groups": named,
-            "unresolved": analyzed - unclassified - sum(row["orders"] for row in named)}
-
-
-@app.get("/api/complaints/reviews")
-def complaint_reviews(category: str, problem: str, after: str = ""):
-    rows = run_query("""
-        SELECT r.order_id, r.review_score, r.review_comment_title_en AS title,
-               r.review_comment_message_en AS comment,
-               to_char(o.order_estimated_delivery_date, 'YYYY-MM-DD') AS promised,
-               to_char(o.order_delivered_customer_date, 'YYYY-MM-DD') AS delivered
-        FROM public.order_reviews r
-        JOIN public.complaint_topics t USING (problem_id)
-        JOIN public.orders o USING (order_id)
-        WHERE r.review_score IN (1, 2) AND r.problem_id >= 0
-          AND t.category NOT IN ('Needs splitting', 'No specific issue', 'Unclassified')
-          AND t.category = :category AND t.problem_name = :problem AND r.order_id > :after
-        ORDER BY r.order_id LIMIT 11
-    """, {"category": category, "problem": problem, "after": after}).to_dict(orient="records")
-    return {"reviews": rows[:10], "next": rows[9]["order_id"] if len(rows) > 10 else None}
+app.include_router(complaints_router)
 
 
 # Vite serves the UI during development. Render serves its production build here.
