@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 
+import AiChat from './AiChat.jsx'
 import Complaints from './Complaints.jsx'
 import './delivery.css'
 
@@ -293,6 +294,7 @@ function Overview({ delivery }) {
       </header>
       {yearError && <p role="alert">Year options could not be loaded. Refresh to retry.</p>}
       {delivery ? <Dashboard key={year} year={year} /> : <Commerce key={year} year={year} />}
+      {delivery && <AiChat page="delivery" filters={{ year }} />}
     </main>
   )
 }

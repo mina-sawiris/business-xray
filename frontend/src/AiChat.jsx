@@ -11,7 +11,7 @@ const scopeChips = scope =>
   Object.entries(scope).map(([key, value]) => ({ key, label: LABELS[key] ?? key, value: (FORMAT[key] ?? String)(value) }))
 const sameScope = (a, b) => JSON.stringify(a) === JSON.stringify(b)
 
-function suggestions({ category, problem }) {
+function complaintSuggestions({ category, problem } = {}) {
   const subject = problem ?? category
   if (subject) return [
     `What are customers saying about ${subject}?`,
@@ -23,6 +23,26 @@ function suggestions({ category, problem }) {
     'Which sellers have the most named complaints?',
     'How are late deliveries linked to complaints?',
   ]
+}
+
+// What the assistant is called and offers on each dashboard page. The backend picks its focus from `page`.
+const PAGES = {
+  complaints: {
+    title: 'Complaints assistant', subtitle: 'Answers are computed from the review database',
+    base: '1–2★ written reviews', heading: 'Ask about these complaints', placeholder: 'Ask about these complaints…',
+    intro: 'I answer from the marketplace database: complaints, sellers, orders, products and deliveries. I use the filters above and quote real customers as evidence.',
+    suggestions: complaintSuggestions,
+  },
+  delivery: {
+    title: 'Delivery assistant', subtitle: 'Answers are computed from promised and actual delivery dates',
+    base: 'Promised vs actual dates', heading: 'Ask about deliveries', placeholder: 'Ask about deliveries…',
+    intro: 'I compare when each order was promised with when it arrived, so I find late deliveries even when no customer complained. I can break them down by month, state, route, seller or product category.',
+    suggestions: () => [
+      'Which sellers hand orders to the carrier late most often?',
+      'Which shipping routes have the highest late rate?',
+      'Where is the promised delivery date too tight?',
+    ],
+  },
 }
 
 // Small, safe Markdown subset for model answers: headings, lists, tables, quotes, **bold** and `code`.
@@ -113,7 +133,8 @@ function Message({ turn }) {
   </div>
 }
 
-export default function ComplaintChat({ filters, selection }) {
+export default function AiChat({ page = 'complaints', filters, selection }) {
+  const config = PAGES[page]
   const [open, setOpen] = useState(false)
   const [question, setQuestion] = useState('')
   const [turns, setTurns] = useState([])
@@ -177,7 +198,7 @@ export default function ComplaintChat({ filters, selection }) {
       const response = await fetch('/api/chat', {
         method: 'POST', signal: controller.signal,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message, filters: scope, history }),
+        body: JSON.stringify({ page, message, filters: scope, history }),
       })
       if (response.status === 503) {
         const failure = await response.json().catch(() => ({}))
@@ -219,17 +240,17 @@ export default function ComplaintChat({ filters, selection }) {
     <Spark /> Ask AI{exchanges > 0 && <span className="chatBadge" aria-label={exchanges + ' questions asked'}>{exchanges}</span>}
   </button>
 
-  return <aside className="chatDrawer" aria-label="Complaints assistant">
+  return <aside className="chatDrawer" aria-label={config.title}>
     <div className="chatHead">
       <span className="chatAvatar large" aria-hidden="true"><Spark /></span>
-      <div className="chatTitle"><h2>Complaints assistant</h2><p>Answers are computed from the review database</p></div>
+      <div className="chatTitle"><h2>{config.title}</h2><p>{config.subtitle}</p></div>
       <button type="button" className="chatIconButton" onClick={reset} disabled={!turns.length && !question && !error}
         aria-label="Start a new chat" title="New chat"><NewChat /></button>
       <button type="button" className="chatIconButton" onClick={() => setOpen(false)} aria-label="Close assistant" title="Close (Esc)"><Close /></button>
     </div>
 
     <div className="chatScope" aria-label="Filters applied to answers">
-      <span className="chip base">1–2★ written reviews</span>
+      <span className="chip base">{config.base}</span>
       {chips.map(chip => <span className="chip" key={chip.key}><small>{chip.label}</small>{chip.value}</span>)}
       {!chips.length && <span className="chatScopeHint">No filters · whole dataset</span>}
     </div>
@@ -237,9 +258,9 @@ export default function ComplaintChat({ filters, selection }) {
     <div className="chatLog" ref={log} aria-live="polite">
       {turns.length === 0 && <div className="chatEmpty">
         <span className="chatAvatar large" aria-hidden="true"><Spark size={22} /></span>
-        <h3>Ask about these complaints</h3>
-        <p>I answer from the marketplace database: complaints, sellers, orders, products and deliveries. I use the filters above and quote real customers as evidence.</p>
-        <div className="chatSuggestions">{suggestions(selection).map(text =>
+        <h3>{config.heading}</h3>
+        <p>{config.intro}</p>
+        <div className="chatSuggestions">{config.suggestions(selection).map(text =>
           <button type="button" key={text} onClick={() => ask(text)} disabled={busy}>{text}</button>)}</div>
       </div>}
       {turns.map((turn, i) => {
@@ -260,7 +281,7 @@ export default function ComplaintChat({ filters, selection }) {
 
     <form className="chatComposer" onSubmit={event => { event.preventDefault(); ask(question) }}>
       <textarea ref={field} value={question} maxLength={2000} rows={1} dir="auto" aria-label="Your question"
-        placeholder="Ask about these complaints…" onChange={event => setQuestion(event.target.value)}
+        placeholder={config.placeholder} onChange={event => setQuestion(event.target.value)}
         onKeyDown={event => {
           if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); ask(question) }
         }} />
