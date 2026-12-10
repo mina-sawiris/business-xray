@@ -35,4 +35,4 @@
 | [stage2_mina_complaint_topics_website.md](handovers/stage2_mina_complaint_topics_website.md) | Mina (complaint topics, website) |
 | [stage3_heba_complaints_page.md](handovers/stage3_heba_complaints_page.md) | Heba (Complaints page and API) |
 
-Architecture diagram: [images/architecture.png](images/architecture.png).
+The current architecture and AI assistant diagrams are in the [main README](../README.md#architecture). Screenshots of the dashboard are in [images/](images).
