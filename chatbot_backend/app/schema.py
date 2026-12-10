@@ -43,7 +43,11 @@ COMPLAINTS (1 and 2 star reviews with written text only, approximate, one topic 
 - Or: order_reviews.problem_id joins complaint_topics.problem_id.
 - problem_id IS NULL: review never entered the model. problem_id = -1: unclassified.
 - Complaint rankings exclude problem_id = -1 and the categories
-  'Needs splitting', 'No specific issue', 'Unclassified'.
+  'Needs splitting', 'No specific issue', 'Unclassified'. Apply this in every complaint count,
+  including counts per seller, product or state.
+- v_review_problems.seller_id IS NULL is not a seller: the order had several sellers or no items.
+  Ranking or counting by seller: add seller_id IS NOT NULL. If useful, say how many complaints
+  could not be tied to one seller.
 - English review text: order_reviews.review_comment_message_en (v_review_problems.text).
 
 DASHBOARD FILTERS (apply them yourself in query_database when the conversation has them)

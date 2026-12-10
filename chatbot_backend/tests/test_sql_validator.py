@@ -75,6 +75,11 @@ class SchemaTests(unittest.TestCase):
         self.assertNotIn("secret_table", prompt)
         self.assertNotIn("DATABASE (for query_database)", build_system_prompt(["Delivery"]))
 
+    def test_notes_tell_the_model_null_seller_is_not_a_seller(self):
+        prompt = schema_prompt({})
+        self.assertIn("seller_id IS NULL is not a seller", prompt)
+        self.assertIn("add seller_id IS NOT NULL", prompt)
+
 
 if __name__ == "__main__":
     unittest.main()

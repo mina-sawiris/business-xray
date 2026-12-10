@@ -516,14 +516,16 @@
     "id": "C22",
     "type": "data_gap",
     "question": "Which seller gets the most complaints?",
-    "sql": "SELECT COUNT(*) FILTER (WHERE n_sellers>1) AS multi_seller_complaints, COUNT(*) AS complaints FROM (SELECT r.order_id, (SELECT COUNT(DISTINCT seller_id) FROM public.order_items i WHERE i.order_id=r.order_id) AS n_sellers FROM public.order_reviews r JOIN public.orders o USING (order_id)\nJOIN public.customers c USING (customer_id) LEFT JOIN public.order_delivery d USING (order_id)\nLEFT JOIN public.complaint_topics t USING (problem_id) WHERE r.review_score IN (1,2) AND t.category NOT IN ('Unclassified','Needs splitting','No specific issue')) x",
+    "sql": "SELECT COUNT(*) FILTER (WHERE n_sellers>1) AS multi_seller_complaints, COUNT(*) FILTER (WHERE n_sellers=0) AS no_item_complaints, COUNT(*) AS complaints FROM (SELECT r.order_id, (SELECT COUNT(DISTINCT seller_id) FROM public.order_items i WHERE i.order_id=r.order_id) AS n_sellers FROM public.order_reviews r JOIN public.orders o USING (order_id)\nJOIN public.customers c USING (customer_id) LEFT JOIN public.order_delivery d USING (order_id)\nLEFT JOIN public.complaint_topics t USING (problem_id) WHERE r.review_score IN (1,2) AND t.category NOT IN ('Unclassified','Needs splitting','No specific issue')) x",
     "must_say": [
-      "161 of 4,636 named complaints (3.5%) are on multi-seller orders and cannot be attributed to one seller",
-      "answers only for single-seller orders and says so"
+      "346 of 4,636 named complaints (7.5%) cannot be tied to one seller: 161 are on multi-seller orders and 185 on orders with no items (mostly unavailable or canceled)",
+      "never lists an empty (NULL) seller_id as a seller",
+      "ranks single-seller orders only and says so; the top seller has 106 named complaints"
     ],
     "expected": [
       {
         "multi_seller_complaints": 161,
+        "no_item_complaints": 185,
         "complaints": 4636
       }
     ]
