@@ -18,11 +18,11 @@ app = FastAPI(title="Business X-Ray")
 PurchaseYear = Annotated[int | None, Query(ge=1, le=9998)]
 
 
-def purchase_filter(year):
+def purchase_filter(year, column="order_purchase_timestamp"):
     if year is None:
         return "TRUE", {}
     return (
-        "order_purchase_timestamp >= :start AND order_purchase_timestamp < :stop",
+        f"{column} >= :start AND {column} < :stop",
         {"start": date(year, 1, 1), "stop": date(year + 1, 1, 1)},
     )
 
@@ -35,22 +35,6 @@ def get_years():
         ORDER BY year DESC
     """)
     return years["year"].tolist()
-
-
-@app.get("/api/overview")
-def get_overview(year: PurchaseYear = None):
-    condition, params = purchase_filter(year)
-    result = run_query(f"""
-        SELECT COUNT(*) AS total_orders, AVG(review_score) AS avg_review_score,
-               COUNT(delay_days) AS eligible_orders,
-               COUNT(*) FILTER (WHERE delay_days <= 0) AS on_time_orders
-        FROM order_metrics WHERE {condition}
-    """, params)
-    summary = result.to_dict(orient="records")[0]
-    eligible = summary["eligible_orders"]
-    summary["on_time_rate"] = summary["on_time_orders"] / eligible if eligible else None
-    return summary
-
 
 
 @app.get("/api/commerce")
@@ -93,17 +77,64 @@ def get_monthly_orders(year: PurchaseYear = None):
     return result.to_dict(orient="records")
 
 
-@app.get("/api/reviews/by-delivery")
-def reviews_by_delivery(year: PurchaseYear = None):
-    condition, params = purchase_filter(year)
-    result = run_query(f"""
-        SELECT CASE WHEN delay_days <= 0 THEN 'on_time' ELSE 'late' END AS delivery,
-               AVG(review_score) AS avg_score, COUNT(*) AS reviewed_orders
-        FROM order_metrics
-        WHERE delay_days IS NOT NULL AND review_score IS NOT NULL AND {condition}
-        GROUP BY 1 ORDER BY 1 DESC
+# Complete purchase months for trends (earlier and later months have too few orders or unfinished deliveries).
+TREND_MONTHS = ("2017-01", "2018-08")
+
+
+def records(frame):
+    return frame.astype(object).where(frame.notna(), None).to_dict(orient="records")
+
+
+@app.get("/api/delivery")
+def delivery(year: PurchaseYear = None):
+    """Delivery outcomes from the Stage 2 order_delivery table. Rates use on_time + late as the denominator."""
+    condition, params = purchase_filter(year, "d.order_purchase_timestamp")
+    known = "d.delivery_outcome IN ('on_time', 'late')"
+    summary = run_query(f"""
+        SELECT COUNT(*) AS orders,
+               COUNT(*) FILTER (WHERE d.delivery_outcome = 'late') AS late,
+               COUNT(*) FILTER (WHERE {known}) AS known,
+               COUNT(*) FILTER (WHERE d.delivery_unknown_reason = 'in_progress') AS in_progress,
+               COUNT(*) FILTER (WHERE d.delivery_unknown_reason = 'canceled_or_unavailable') AS canceled,
+               COUNT(*) FILTER (WHERE d.delivery_outcome = 'unknown') AS unknown,
+               PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY d.days_to_deliver)
+                   FILTER (WHERE {known} AND NOT d.has_date_issue) AS median_days,
+               AVG(d.delay_days) FILTER (WHERE d.delivery_outcome = 'late') AS avg_days_late,
+               COUNT(*) FILTER (WHERE d.handoff_status = 'late') AS handoff_late,
+               COUNT(*) FILTER (WHERE d.handoff_status <> 'unknown') AS handoff_checked,
+               COUNT(*) FILTER (WHERE d.handoff_status = 'late' AND d.delivery_outcome = 'late') AS late_after_late_handoff,
+               COUNT(*) FILTER (WHERE d.handoff_status = 'late' AND {known}) AS known_after_late_handoff,
+               COUNT(*) FILTER (WHERE d.handoff_status = 'on_time' AND d.delivery_outcome = 'late') AS late_after_on_time_handoff,
+               COUNT(*) FILTER (WHERE d.handoff_status = 'on_time' AND {known}) AS known_after_on_time_handoff
+        FROM order_delivery d WHERE {condition}
     """, params)
-    return result.to_dict(orient="records")
+    monthly = run_query(f"""
+        SELECT d.purchase_month AS month, COUNT(*) AS known,
+               COUNT(*) FILTER (WHERE d.delivery_outcome = 'late') AS late
+        FROM order_delivery d
+        WHERE {known} AND d.purchase_month BETWEEN :first_month AND :last_month AND {condition}
+        GROUP BY 1 ORDER BY 1
+    """, {**params, "first_month": TREND_MONTHS[0], "last_month": TREND_MONTHS[1]})
+    severity = run_query(f"""
+        SELECT d.delay_bucket AS bucket, COUNT(*) AS orders,
+               COUNT(r.review_score) AS reviewed, AVG(r.review_score) AS avg_score
+        FROM order_delivery d LEFT JOIN order_reviews r USING (order_id)
+        WHERE {known} AND {condition}
+        GROUP BY 1
+        ORDER BY CASE d.delay_bucket WHEN 'On time / early' THEN 0 WHEN '1-3 days late' THEN 1
+                                     WHEN '4-7 days late' THEN 2 ELSE 3 END
+    """, params)
+    states = run_query(f"""
+        SELECT c.customer_state AS state, COUNT(*) AS known,
+               COUNT(*) FILTER (WHERE d.delivery_outcome = 'late') AS late,
+               PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY d.days_to_deliver)
+                   FILTER (WHERE NOT d.has_date_issue) AS median_days
+        FROM order_delivery d JOIN orders o USING (order_id) JOIN customers c USING (customer_id)
+        WHERE {known} AND {condition}
+        GROUP BY 1 ORDER BY 1
+    """, params)
+    return {"summary": records(summary)[0], "monthly": records(monthly), "severity": records(severity),
+            "states": records(states), "trend_months": TREND_MONTHS}
 
 
 @app.get("/api/categories/performance")

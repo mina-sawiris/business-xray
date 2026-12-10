@@ -1,10 +1,16 @@
 import { useEffect, useState } from 'react'
 
 import Complaints from './Complaints.jsx'
+import './delivery.css'
 
 const number = new Intl.NumberFormat('en-US')
 const percent = new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 2 })
 const score = value => value == null ? '—' : value.toFixed(2) + ' / 5'
+const rate1 = new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 1 })
+const share = (part, whole) => whole ? part / whole : null
+const pct = value => value == null ? '—' : rate1.format(value)
+const days = value => value == null ? '—' : value.toFixed(1) + ' days'
+const SMALL_SAMPLE = 100
 
 async function read(path, signal) {
   const response = await fetch(path, { signal })
@@ -37,31 +43,109 @@ function MonthlyOrders({ months }) {
   )
 }
 
-function DeliveryReviews({ reviews }) {
-  const onTime = reviews.find(row => row.delivery === 'on_time')
-  const late = reviews.find(row => row.delivery === 'late')
-  const gap = onTime && late ? onTime.avg_score - late.avg_score : null
-  return (
-    <section className="panel">
-      <h2>Customer ratings by delivery</h2>
-      <p>Average score out of 5 for reviewed deliveries.</p>
-      {['on_time', 'late'].map(group => {
-        const row = reviews.find(item => item.delivery === group)
-        return (
-          <div className="comparison" key={group}>
-            <div><strong>{group === 'late' ? 'Late' : 'On time or early'}</strong>
-              <span>{number.format(row?.reviewed_orders ?? 0)} reviewed orders</span>
-            </div>
-            <div className="track" aria-hidden="true">
-              <i className={group} style={{ width: ((row?.avg_score ?? 0) * 20) + '%' }} />
-            </div>
-            <b>{score(row?.avg_score)}</b>
-          </div>
-        )
-      })}
-      {gap != null && <p className="finding">Late deliveries averaged <strong>{Math.abs(gap).toFixed(2)} points {gap >= 0 ? 'lower' : 'higher'}</strong> than on-time deliveries.</p>}
-    </section>
-  )
+function DeliveryCards({ summary: s }) {
+  const other = s.unknown - s.in_progress - s.canceled
+  return <>
+    <div className="cards deliveryCards">
+      <section><h2>Late delivery rate</h2><b>{pct(share(s.late, s.known))}</b>
+        <p>{number.format(s.late)} of {number.format(s.known)} delivered orders arrived after the promised date</p></section>
+      <section><h2>Median delivery time</h2><b>{days(s.median_days)}</b>
+        <p>From purchase to delivery at the customer</p></section>
+      <section><h2>Average delay when late</h2><b>{days(s.avg_days_late)}</b>
+        <p>Past the promised delivery date</p></section>
+      <section><h2>Late seller handoff</h2><b>{pct(share(s.handoff_late, s.handoff_checked))}</b>
+        <p>{number.format(s.handoff_late)} of {number.format(s.handoff_checked)} orders reached the carrier after the seller's deadline</p></section>
+    </div>
+    {s.unknown > 0 && <p className="salesNote">{number.format(s.unknown)} orders have no delivery outcome
+      ({number.format(s.in_progress)} still in progress, {number.format(s.canceled)} canceled or unavailable{other > 0 ? `, ${number.format(other)} with missing or conflicting dates` : ''}) and are left out of every rate.</p>}
+  </>
+}
+
+function LateTrend({ months, range }) {
+  const [activeMonth, setActiveMonth] = useState(null)
+  const rows = months.map(row => ({ ...row, rate: share(row.late, row.known) }))
+  const active = rows.find(row => row.month === activeMonth) ?? rows.reduce((top, row) => (row.rate > (top?.rate ?? -1) ? row : top), null)
+  const peak = Math.max(0.0001, ...rows.map(row => row.rate))
+  return <section className="panel">
+    <h2>Late delivery rate by month</h2>
+    <p>By purchase month · complete months only ({range[0]} to {range[1]})</p>
+    {active ? <>
+      <p aria-live="polite"><strong>{active.month}</strong> · {pct(active.rate)} late ({number.format(active.late)} of {number.format(active.known)} delivered)</p>
+      <div className="trend lateTrend" role="group" aria-label="Select a month to see its late delivery rate">
+        {rows.map(row => <button key={row.month} type="button" aria-pressed={row.month === active.month}
+          aria-label={`${row.month}, ${pct(row.rate)} late`} onMouseEnter={() => setActiveMonth(row.month)}
+          onFocus={() => setActiveMonth(row.month)} onClick={() => setActiveMonth(row.month)}>
+          <i style={{ height: (100 * row.rate / peak) + '%' }} /></button>)}
+      </div>
+      <div className="axis"><span>{rows[0].month}</span><span>{rows.at(-1).month}</span></div>
+    </> : <p>No complete months in this period.</p>}
+  </section>
+}
+
+function Handoff({ summary: s }) {
+  const groups = [
+    ['Seller handed over late', s.late_after_late_handoff, s.known_after_late_handoff],
+    ['Seller handed over on time', s.late_after_on_time_handoff, s.known_after_on_time_handoff],
+  ].map(([label, late, known]) => ({ label, late, known, rate: share(late, known) }))
+  const peak = Math.max(0.0001, ...groups.map(group => group.rate ?? 0))
+  const [late, onTime] = groups
+  const ratio = late.rate && onTime.rate ? late.rate / onTime.rate : null
+  return <section className="panel">
+    <h2>Seller or carrier: where the delay starts</h2>
+    <p>Late delivery rate by whether the seller handed the order to the carrier before its shipping deadline. Checked for orders with one seller.</p>
+    {groups.map(group => <div className="comparison" key={group.label}>
+      <div><strong>{group.label}</strong><span>{number.format(group.known)} delivered orders</span></div>
+      <div className="track" aria-hidden="true"><i className="late" style={{ width: (100 * (group.rate ?? 0) / peak) + '%' }} /></div>
+      <b>{pct(group.rate)}</b>
+    </div>)}
+    {ratio != null && s.late > 0 && <p className="finding">Orders handed over late were <strong>{ratio.toFixed(1)}× as likely</strong> to arrive late.
+      Of all late deliveries, {pct(share(s.late_after_late_handoff, s.late))} started with a late seller handoff and {pct(share(s.late_after_on_time_handoff, s.late))} were
+      handed over on time, so their delay came after the carrier took them.</p>}
+  </section>
+}
+
+function DelaySeverity({ rows }) {
+  const known = rows.reduce((sum, row) => sum + row.orders, 0)
+  const onTime = rows.find(row => row.bucket === 'On time / early')
+  const worst = rows.find(row => row.bucket === '8+ days late')
+  return <section className="panel">
+    <h2>Customer rating by delay</h2>
+    <p>Average review score out of 5, by how many days after the promised date the order arrived.</p>
+    {rows.map(row => <div className="comparison" key={row.bucket}>
+      <div><strong>{row.bucket}</strong><span>{number.format(row.orders)} orders · {pct(share(row.orders, known))}</span></div>
+      <div className="track" aria-hidden="true"><i className={row.bucket === 'On time / early' ? 'on_time' : 'late'} style={{ width: ((row.avg_score ?? 0) * 20) + '%' }} /></div>
+      <b>{score(row.avg_score)}</b>
+    </div>)}
+    {onTime?.avg_score != null && worst?.avg_score != null && <p className="finding">Orders 8 or more days late averaged <strong>{worst.avg_score.toFixed(2)} stars</strong>,
+      against {onTime.avg_score.toFixed(2)} for orders on time or early.</p>}
+  </section>
+}
+
+function StateTable({ rows }) {
+  const [sort, setSort] = useState('late')
+  const states = rows.map(row => ({ ...row, rate: share(row.late, row.known) }))
+  const sorted = [...states].sort((a, b) => sort === 'days' ? (b.median_days ?? -1) - (a.median_days ?? -1)
+    : sort === 'orders' ? b.known - a.known : (b.rate ?? -1) - (a.rate ?? -1))
+  const peak = Math.max(0.0001, ...states.map(row => row.rate ?? 0))
+  const small = states.some(row => row.known < SMALL_SAMPLE)
+  return <section className="panel">
+    <div className="sectionHead"><h2>Late deliveries by customer state</h2>
+      <label>Sort by<select value={sort} onChange={event => setSort(event.target.value)}>
+        <option value="late">Highest late rate</option><option value="days">Slowest delivery</option>
+        <option value="orders">Most orders</option></select></label>
+    </div>
+    <p>Where the customer lives. Rates use delivered orders with a known outcome.</p>
+    {rows.length ? <div className="stateScroll"><table className="stateTable">
+      <thead><tr><th scope="col">State</th><th scope="col">Delivered</th><th scope="col">Late rate</th><th scope="col">Median time</th></tr></thead>
+      <tbody>{sorted.map(row => <tr key={row.state} className={row.known < SMALL_SAMPLE ? 'smallSample' : undefined}>
+        <th scope="row">{row.state}{row.known < SMALL_SAMPLE && <sup aria-label="small sample">*</sup>}</th>
+        <td>{number.format(row.known)}</td>
+        <td><span className="rateCell"><span className="rankTrack" aria-hidden="true"><i style={{ width: (100 * (row.rate ?? 0) / peak) + '%' }} /></span>{pct(row.rate)}</span></td>
+        <td>{days(row.median_days)}</td>
+      </tr>)}</tbody>
+    </table></div> : <p>No delivered orders in this period.</p>}
+    {small && <p className="tableNote">* Fewer than {SMALL_SAMPLE} delivered orders: the rate is unstable.</p>}
+  </section>
 }
 
 function CategoryTable({ rows }) {
@@ -115,10 +199,10 @@ function Dashboard({ year }) {
   useEffect(() => {
     const controller = new AbortController()
     const query = year ? '?year=' + year : ''
-    Promise.all(['/api/overview', '/api/orders/monthly', '/api/reviews/by-delivery', '/api/categories/performance', '/api/reviews/examples']
+    Promise.all(['/api/delivery', '/api/categories/performance', '/api/reviews/examples']
       .map(path => read(path + query, controller.signal)))
-      .then(([overview, months, reviews, categories, examples]) => {
-        if (!controller.signal.aborted) setData({ overview, months, reviews, categories, examples })
+      .then(([delivery, categories, examples]) => {
+        if (!controller.signal.aborted) setData({ delivery, categories, examples })
       })
       .catch(() => { if (!controller.signal.aborted) setError(true) })
     return () => controller.abort()
@@ -126,19 +210,14 @@ function Dashboard({ year }) {
 
   if (error) return <p role="alert">Could not load this period. Refresh to retry.</p>
   if (!data) return <p role="status">Loading dashboard…</p>
-  const { overview, months, reviews, categories, examples } = data
+  const { delivery, categories, examples } = data
   return (
     <>
-      <div className="cards">
-        <section><h2>Total Orders</h2><b>{number.format(overview.total_orders)}</b></section>
-        <section><h2>Average Review Score</h2><b>{score(overview.avg_review_score)}</b></section>
-        <section><h2>On-Time Delivery Rate</h2>
-          <b>{overview.on_time_rate == null ? '—' : percent.format(overview.on_time_rate)}</b>
-          <p>{number.format(overview.on_time_orders)} of {number.format(overview.eligible_orders)} eligible deliveries</p>
-        </section>
-      </div>
-      <div className="charts"><MonthlyOrders months={months} />
-        <DeliveryReviews reviews={reviews} /></div>
+      <DeliveryCards summary={delivery.summary} />
+      <div className="charts"><LateTrend months={delivery.monthly} range={delivery.trend_months} />
+        <Handoff summary={delivery.summary} /></div>
+      <div className="charts"><DelaySeverity rows={delivery.severity} />
+        <StateTable rows={delivery.states} /></div>
       <CategoryTable rows={categories} />
       <ReviewExamples rows={examples} />
     </>
