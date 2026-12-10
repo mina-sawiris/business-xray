@@ -75,6 +75,12 @@ class SchemaTests(unittest.TestCase):
         self.assertNotIn("secret_table", prompt)
         self.assertNotIn("DATABASE (for query_database)", build_system_prompt(["Delivery"]))
 
+    def test_external_context_is_always_in_the_prompt_and_labelled(self):
+        prompt = build_system_prompt(["Delivery"])
+        self.assertIn("EXTERNAL CONTEXT (background, not data)", prompt)
+        self.assertIn("truck drivers' strike: 21 May", prompt)
+        self.assertIn("You have no web access.", prompt)
+
 
 if __name__ == "__main__":
     unittest.main()
