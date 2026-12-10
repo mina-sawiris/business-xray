@@ -39,6 +39,12 @@ class FakeDb:
         self.calls.append((sql, dict(params or {})))
         if " AS grp" in sql:
             return [dict(g) for g in self.groups]
+        if "FROM public.sellers WHERE" in sql:
+            return [{"seller_city": "sao paulo", "seller_state": "SP"}] if params["seller_id"] != "nobody" else []
+        if "AS avg_late_by" in sql:
+            return [{"avg_late_by": 2.345, "max_late_by": 9.5}]
+        if "HAVING COUNT(*)" in sql:
+            return [{"seller_id": f"s{n}", "delivered": 100, "late": n} for n in range(10)]
         if "AS in_progress" in sql:
             return [{"orders": 99441, "unknown": 2971, "in_progress": 1729, "canceled": 1228,
                      "late_after_late_handoff": 1812, "delivered_after_late_handoff": 8659,
@@ -162,6 +168,35 @@ class DeliveryToolTests(unittest.TestCase):
         self.assertEqual(len(res["rows"]), 20)
         self.assertLess(len(json.dumps(res)), 12000)
 
+    def test_seller_profile_compares_ranks_and_lists_states(self):
+        res = self.tools.seller_delivery_profile("abc123", year=2018)
+        self.assertEqual((res["seller_id"], res["seller_state"], res["scope"]), ("abc123", "SP", {"year": 2018}))
+        self.assertEqual((res["delivered"], res["late_rate_pct"]), (96470, 6.8))
+        self.assertEqual(res["late_handoff_days"], {"average": 2.3, "max": 9.5})
+        self.assertEqual(res["marketplace"]["late_rate_pct"], 6.8)
+        self.assertNotIn("seller_id", self.db.calls[3][1])           # [0] seller, [1-2] seller overview, [3] marketplace numbers are not filtered by seller
+        # 6.8% late: sellers with 7, 8 or 9 late of 100 rank above it
+        self.assertEqual(res["rank"]["position_by_late_rate"], 4)
+        self.assertEqual(res["rank"]["sellers_ranked"], 10)
+        self.assertEqual(res["rank"]["pct_of_ranked_sellers_with_lower_late_rate"], 70.0)
+        self.assertEqual([r["group"] for r in res["top_customer_states"]], ["SP", "MA", "AL", "RR"])
+        self.assertEqual(res["handoff"]["late_rate_pct_after_late_handoff"], 20.9)
+
+    def test_seller_profile_needs_a_known_seller(self):
+        with self.assertRaises(ToolError):
+            self.tools.seller_delivery_profile()
+        with self.assertRaisesRegex(ToolError, "No seller"):
+            self.tools.seller_delivery_profile("nobody")
+        with self.assertRaises(ToolError):
+            self.tools.seller_delivery_profile("x'; drop table sellers")
+
+    def test_seller_profile_is_locked_in_a_seller_chat(self):
+        tools = DeliveryTools(self.db, forced_seller_id="mine")
+        self.assertEqual(tools.seller_delivery_profile("someone_else")["seller_id"], "mine")
+        schema = [s for s in delivery_tool_schemas(seller_scoped=True) if s["function"]["name"] == "seller_delivery_profile"][0]
+        self.assertEqual(list(schema["function"]["parameters"]["properties"]), ["year"])
+        self.assertEqual(schema["function"]["parameters"]["required"], [])
+
     def test_toolbox_exposes_delivery_tools_everywhere(self):
         box = Toolbox(self.db, delivery_year=2017)
         self.assertIn("late_rate_by", box.registry())
@@ -218,6 +253,16 @@ class DeliveryDatabaseTests(unittest.TestCase):
         self.assertEqual(sellers["rows"][0]["late_rate_pct"], 30.1)
         for dimension in DIMENSIONS:
             self.assertTrue(self.tools.late_rate_by(dimension, year=2017, min_orders=1)["rows"], dimension)
+
+    def test_seller_profile(self):
+        seller = "54965bbe3e4f07ae045b90b0b8541f52"
+        res = self.tools.seller_delivery_profile(seller)
+        top = self.tools.late_rate_by("seller", min_orders=50, limit=1)["rows"][0]
+        self.assertEqual((res["delivered"], res["late_rate_pct"]), (top["delivered"], top["late_rate_pct"]))
+        self.assertEqual(res["rank"]["position_by_late_rate"], 1)
+        self.assertEqual(res["marketplace"]["late_rate_pct"], 6.8)
+        self.assertTrue(res["top_customer_states"])
+        self.assertGreater(res["late_handoff_days"]["average"], 0)
 
 
 if __name__ == "__main__":

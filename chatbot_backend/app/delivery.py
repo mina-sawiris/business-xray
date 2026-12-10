@@ -18,6 +18,7 @@ KNOWN = "d.delivery_outcome IN ('on_time', 'late')"
 LATE = "d.delivery_outcome = 'late'"
 TREND_MONTHS = ("2017-01", "2018-08")     # complete purchase months (20)
 MAX_ROWS = 20                              # keeps a result under the agent's 12,000-character tool limit
+RANK_MIN_ORDERS = 50                       # sellers ranked against others with at least this many delivered orders
 SMALL_SAMPLE = 100
 CATEGORY = "COALESCE(p.product_category_name_english, p.product_category_name, 'unknown')"
 ITEMS = ("FROM public.order_items i JOIN public.sellers s USING (seller_id) "
@@ -283,6 +284,62 @@ class DeliveryTools:
                      + (["late_handoff_pct covers single-seller orders only."] if dimension != "handoff_status" else []),
         }
 
+    def seller_delivery_profile(self, seller_id: Optional[str] = None, year: Any = None) -> Dict[str, Any]:
+        seller = self.forced_seller_id or seller_id
+        if seller in (None, ""):
+            raise ToolError("Provide seller_id.")
+        order, _, params, scope = self._filters(year, None, None, None, seller, None, None)
+        found = self._q("SELECT seller_city, seller_state FROM public.sellers WHERE seller_id = %(seller_id)s",
+                        {"seller_id": params["seller_id"]})
+        if not found:
+            raise ToolError("No seller has this seller_id. Copy the full id from an earlier answer.")
+
+        profile = self.delivery_overview(year=year, seller_id=seller)
+        market = _row(self._q(f"SELECT {METRICS} {BASE} {RATINGS}"
+                              + self._where(order, [], False) + (" AND " if order else " WHERE ") + KNOWN,
+                              {k: v for k, v in params.items() if k != "seller_id"})[0])
+        seller_where = self._where(order, ["s.seller_id = %(seller_id)s"], False)
+        handoff = self._q("SELECT AVG(d.handoff_delay_days) FILTER (WHERE d.handoff_status = 'late') AS avg_late_by, "
+                          "MAX(d.handoff_delay_days) FILTER (WHERE d.handoff_status = 'late') AS max_late_by "
+                          + BASE + seller_where, dict(params))[0]
+
+        year_where = (" AND " + " AND ".join(order)) if order else ""
+        ranked = self._q(
+            "SELECT g.seller_id, COUNT(*) AS delivered, SUM(CASE WHEN " + LATE + " THEN 1 ELSE 0 END) AS late "
+            "FROM (SELECT DISTINCT order_id, seller_id FROM public.order_items) g "
+            "JOIN public.order_delivery d USING (order_id) WHERE " + KNOWN + year_where +
+            " GROUP BY g.seller_id HAVING COUNT(*) >= %(rank_min)s",
+            {**{k: v for k, v in params.items() if k != "seller_id"}, "rank_min": RANK_MIN_ORDERS})
+        rank = None
+        if profile["delivered"] >= RANK_MIN_ORDERS and ranked:
+            mine = profile["late"] / profile["delivered"]
+            worse = sum(1 for r in ranked if int(r["late"] or 0) / int(r["delivered"]) > mine)
+            better = sum(1 for r in ranked if int(r["late"] or 0) / int(r["delivered"]) < mine)
+            rank = {"position_by_late_rate": worse + 1, "sellers_ranked": len(ranked),
+                    "pct_of_ranked_sellers_with_lower_late_rate": _rate(better, len(ranked)),
+                    "note": f"1 = highest late rate among sellers with {RANK_MIN_ORDERS}+ delivered orders."}
+
+        states = self.late_rate_by("customer_state", year=year, seller_id=seller, min_orders=1,
+                                   sort="delivered", limit=5)["rows"] if profile["delivered"] else []
+        keep = ("orders", "delivered", "late", "late_rate_pct", "median_days_to_deliver", "median_promised_days",
+                "median_days_before_promise", "avg_days_late", "late_handoff_pct", "handoff_checked",
+                "avg_review_score", "small_sample", "unknown_outcome", "handoff")
+        return {
+            "seller_id": params["seller_id"],
+            "seller_city": found[0]["seller_city"],
+            "seller_state": found[0]["seller_state"],
+            "scope": {k: v for k, v in scope.items() if k != "seller_id"} or "all orders",
+            **{k: profile[k] for k in keep},
+            "late_handoff_days": {"average": _num(handoff["avg_late_by"]), "max": _num(handoff["max_late_by"])},
+            "marketplace": {k: market[k] for k in ("late_rate_pct", "median_days_to_deliver", "late_handoff_pct",
+                                                   "avg_days_late", "avg_review_score")},
+            "rank": rank or f"Not ranked: fewer than {RANK_MIN_ORDERS} delivered orders.",
+            "top_customer_states": [{k: r[k] for k in ("group", "delivered", "late_rate_pct", "median_days_to_deliver")}
+                                    for r in states],
+            "reading": "Orders are those containing this seller's items. Handoff numbers cover their single-seller "
+                       "orders. Late deliveries after an on-time handoff happened on the carrier leg.",
+        }
+
 
 def delivery_tool_schemas(seller_scoped: bool = False) -> List[Dict[str, Any]]:
     def fn(name: str, description: str, properties: Dict[str, Any], required: Optional[List[str]] = None):
@@ -323,4 +380,12 @@ def delivery_tool_schemas(seller_scoped: bool = False) -> List[Dict[str, Any]]:
                                     "fewest days delivered before the promised date."},
             "limit": {"type": "integer", "description": "Rows to return (1-20). Default 20 for month, 10 otherwise."}},
            ["dimension"]),
+        fn("seller_delivery_profile",
+           "One seller's delivery record from dates: late rate, delivery times, how often and by how many days they "
+           "handed orders to the carrier late, how their late deliveries split between late handoffs and the "
+           "carrier leg, their rank among sellers with 50+ delivered orders, the marketplace numbers to compare "
+           "with, and their main customer states.",
+           {**({} if seller_scoped else {"seller_id": {"type": "string", "description": "Full seller_id."}}),
+            "year": filters["year"]},
+           [] if seller_scoped else ["seller_id"]),
     ]

@@ -21,8 +21,8 @@ RULES
 nothing or an error, say so plainly (you may try one different approach, then stop). Do not guess.
 2. Prefer get_problem_summary, get_examples, get_trend and list_problems for complaint rankings, quotes and \
 trends. Use query_database (when available) for anything they cannot answer, e.g. which sellers have a \
-problem, sales, products, payments or customers. For delivery questions use delivery_overview and \
-late_rate_by first (see DELIVERY). Check the result makes sense before you use it.
+problem, sales, products, payments or customers. For delivery questions use delivery_overview, \
+late_rate_by and seller_delivery_profile first (see DELIVERY). Check the result makes sense before you use it.
 3. Pass the user's filters (seller, dates, category) to the tools.
 4. Always state the base of a percentage ("of N analyzed comments") and put the count next to it. If the base \
 is under 30 comments, or a group has under 10, say the numbers are unstable.
@@ -34,7 +34,7 @@ likely hypotheses, say what evidence supports them, and never claim causation.
 8. Stay on the topic of this marketplace dataset (complaints, reviews, orders, sales, sellers, products, \
 delivery); politely decline anything else.
 
-DELIVERY (delivery_overview, late_rate_by: computed from promised and actual dates)
+DELIVERY (delivery_overview, late_rate_by, seller_delivery_profile: computed from promised and actual dates)
 - Whether an order was late is decided ONLY from its dates: late = delivered to the customer after the \
 promised (estimated) delivery date. Never infer a delivery problem from review text, and never use complaints \
 as evidence that deliveries were late. Complaints show what customers said; use the complaint tools for \
