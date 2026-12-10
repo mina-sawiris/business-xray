@@ -1,6 +1,6 @@
 # Business X-Ray complaints chatbot
 
-This standalone FastAPI service accepts POST /chat with a message and optional history and seller_id. It uses Azure OpenAI Chat Completions to call Neon reporting tools. The React component in frontend_example illustrates the request contract. The existing website and its Vercel entry point are separate.
+This standalone FastAPI service accepts POST /chat with a message and optional history, page (complaints or delivery), filters and seller_id. It uses Azure OpenAI Chat Completions to call Neon reporting tools. The React component in frontend_example illustrates the request contract. The existing website and its Vercel entry point are separate.
 
 ## Neon setup
 
@@ -25,7 +25,8 @@ The saved run contains 10,723 analyzed comments, 3,315 unclassified and 4,636 na
 The model never connects to the database itself. It calls tools, and the backend runs the SQL:
 
 - **Fixed reporting tools** (`get_problem_summary`, `get_examples`, `get_trend`, `list_problems`) run SQL written in `app/tools.py`, with values passed as parameters. Dashboard filters are enforced in code for these tools (`page_reader` in `app/main.py`).
-- **`query_database`** runs one SELECT written by the model, for any question the fixed tools cannot answer (which sellers have a problem, sales, products, payments, customers, delivery outcomes, ...). The system prompt lists the approved tables (`app/schema.py`) with their live columns, so the model only sees tables the connected role can read. Each query is checked by `app/sql_validator.py` (sqlglot: one SELECT, approved tables only, no unknown functions), wrapped with a row limit and run read-only with a statement timeout. Database errors go back to the model so it can fix the query. The model is told to add the dashboard filters to its SQL; the website shows each query under the answer ("Show SQL").
+- **Delivery tools** (`delivery_overview`, `late_rate_by` in `app/delivery.py`) work out delivery problems from dates alone: an order is late when it reached the customer after its promised (estimated) date, whether or not anyone complained. Late rate is late / (late + on_time) from `order_delivery`; orders with no outcome are counted separately. `late_rate_by` breaks it down by month, customer state, seller state, route (seller state -> customer state), seller, category, number of sellers or handoff status, hides small groups and returns the overall numbers for comparison. They use the page's year unless the model passes another one. They need SELECT on `order_delivery`, `orders`, `customers`, `order_items`, `sellers`, `products` and `order_reviews`.
+- **`query_database`** runs one SELECT written by the model, for any question the fixed tools cannot answer (which sellers have a problem, sales, products, payments, customers, ...). The system prompt lists the approved tables (`app/schema.py`) with their live columns, so the model only sees tables the connected role can read. Each query is checked by `app/sql_validator.py` (sqlglot: one SELECT, approved tables only, no unknown functions), wrapped with a row limit and run read-only with a statement timeout. Database errors go back to the model so it can fix the query. The model is told to add the dashboard filters to its SQL; the website shows each query under the answer ("Show SQL").
 - `query_database` is off in seller-scoped chats (`seller_id`), because a free query could read other sellers' data.
 
 The security boundary is the database role: xray_agent must be read-only, with SELECT on the approved tables only. Check it from the repository root with `python -m src.agent.text_to_sql.check_access`.
@@ -59,6 +60,6 @@ Expect Delivery (2,186 out of 4,636) for the saved run. For hosting, place the s
 
 ## Verification and scope
 
-Run python -m unittest discover -s tests -t . from this directory. Tests cover the agent loop with a simulated model, SQL validation, query_database and ranking logic against SQLite fixtures, and how database errors reach the model. Use the live smoke test above after configuring Azure and Neon.
+Run python -m unittest discover -s tests -t . from this directory. Tests cover the agent loop with a simulated model, SQL validation, query_database and ranking logic against SQLite fixtures, the delivery tools' filters and rates, and how database errors reach the model. To also check the delivery SQL against real numbers, set XRAY_TEST_DATABASE_URL to a Postgres loaded with the project data. Use the live smoke test above after configuring Azure and Neon.
 
 The website's Complaints page uses this backend through `/api/chat` (see `vercel.json`). A seller ID supplied by a browser is a filter, not an authenticated identity.

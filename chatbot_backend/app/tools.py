@@ -14,6 +14,7 @@ import datetime as dt
 import re
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
+from .delivery import DeliveryTools, delivery_tool_schemas
 from .errors import ToolError
 from .sql_validator import validate_sql
 
@@ -55,9 +56,11 @@ def _where(parts: List[str]) -> str:
 
 class Toolbox:
     def __init__(self, fetch_all: FetchAll, *, max_rows: int = 200, forced_seller_id: Optional[str] = None,
-                 run_sql: Optional[RunSql] = None, sql_tables: Optional[Dict[str, List[str]]] = None):
+                 run_sql: Optional[RunSql] = None, sql_tables: Optional[Dict[str, List[str]]] = None,
+                 delivery_year: Optional[int] = None):
         """run_sql + sql_tables enable query_database. It stays off in seller-scoped chats, because a
-        free query could read other sellers' data."""
+        free query could read other sellers' data. delivery_year is the page's year filter, the default
+        for the delivery tools."""
         if forced_seller_id is not None and not _SELLER_RE.match(forced_seller_id):
             raise ValueError("invalid forced_seller_id")
         self._q = fetch_all
@@ -66,6 +69,7 @@ class Toolbox:
         self.allow_custom_sql = bool(run_sql and self.sql_tables and not forced_seller_id)
         self.max_rows = max_rows
         self.forced_seller_id = forced_seller_id
+        self.delivery = DeliveryTools(fetch_all, default_year=delivery_year, forced_seller_id=forced_seller_id)
 
     # ---------------------------------------------------------------- filters
     def _seller(self, seller_id: Any) -> Optional[str]:
@@ -255,14 +259,17 @@ class Toolbox:
             "get_examples": self.get_examples,
             "get_trend": self.get_trend,
             "list_problems": self.list_problems,
+            "delivery_overview": self.delivery.delivery_overview,
+            "late_rate_by": self.delivery.late_rate_by,
         }
         if self.allow_custom_sql:
             tools["query_database"] = self.query_database
         return tools
 
     def schemas(self) -> List[Dict[str, Any]]:
-        return tool_schemas(include_run_sql=self.allow_custom_sql,
-                            seller_scoped=bool(self.forced_seller_id), max_rows=self.max_rows)
+        return (tool_schemas(include_run_sql=self.allow_custom_sql,
+                             seller_scoped=bool(self.forced_seller_id), max_rows=self.max_rows)
+                + delivery_tool_schemas(seller_scoped=bool(self.forced_seller_id)))
 
 
 _SCOPE_PROPS = {
@@ -310,7 +317,8 @@ def tool_schemas(include_run_sql: bool = True, seller_scoped: bool = False,
             "query_database",
             "Run ONE read-only PostgreSQL SELECT (CTEs allowed) on the tables listed under DATABASE in the "
             "system prompt. Use it for questions the other tools cannot answer: sellers, products, sales, "
-            "payments, customers, delivery outcomes, or complaints combined with any of these. "
+            "payments, customers, or complaints combined with any of these. For delivery, prefer "
+            "delivery_overview and late_rate_by. "
             f"At most {max_rows} rows are returned. If it fails, read the error, fix the query and retry.",
             {"query": {"type": "string", "description": "One PostgreSQL SELECT statement."}}, ["query"]))
     return schemas

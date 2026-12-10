@@ -127,6 +127,7 @@ def page_reader(filters):
 
 
 class ChatRequest(BaseModel):
+    page: Literal["complaints", "delivery"] = "complaints"
     filters: Optional[PageFilters] = None
     message: str = Field(min_length=1, max_length=2000)
     history: List[ChatMessage] = Field(default_factory=list, max_length=20)
@@ -167,12 +168,14 @@ def chat(req: ChatRequest, request: Request) -> Dict[str, Any]:
 
     reader = page_reader(req.filters) if req.filters else db.fetch_all
     schema = {} if req.seller_id else get_schema()
+    year = req.filters.year if req.filters else None
     toolbox = Toolbox(reader, max_rows=settings.max_rows, forced_seller_id=req.seller_id,
-                      run_sql=db.run_model_sql, sql_tables=schema)
+                      run_sql=db.run_model_sql, sql_tables=schema, delivery_year=year)
     page_filters = req.filters.model_dump_json(exclude_none=True) if req.filters else "{}"
     filter_note = ""
     if page_filters != "{}":
-        filter_note = ("\nDashboard filters: " + page_filters + ". The fixed reporting tools already apply them. "
+        filter_note = ("\nDashboard filters: " + page_filters + ". The fixed reporting tools already apply them "
+                       "(the delivery tools use the year unless you pass another year or 'all'). "
                        "query_database does NOT: add them to your SQL yourself (see DASHBOARD FILTERS), unless "
                        "the user asks about the whole dataset.")
     try:
@@ -180,7 +183,8 @@ def chat(req: ChatRequest, request: Request) -> Dict[str, Any]:
             request.app.state.client,
             model=settings.llm_model,
             system_prompt=build_system_prompt(get_categories(), req.seller_id,
-                                              schema_prompt(schema) if toolbox.allow_custom_sql else None)
+                                              schema_prompt(schema) if toolbox.allow_custom_sql else None,
+                                              page=req.page)
             + filter_note,
             history=sanitize_history(req.history),
             user_message=req.message,
@@ -198,7 +202,8 @@ def chat(req: ChatRequest, request: Request) -> Dict[str, Any]:
     if settings.trace_file:
         try:
             with open(settings.trace_file, "a", encoding="utf-8") as f:
-                f.write(json.dumps({"ts": time.time(), "question": req.message, "seller_id": req.seller_id,
+                f.write(json.dumps({"ts": time.time(), "page": req.page, "question": req.message,
+                                    "seller_id": req.seller_id,
                                     "answer": result.answer, "tool_calls": result.tool_calls},
                                    ensure_ascii=False) + "\n")
         except OSError:
