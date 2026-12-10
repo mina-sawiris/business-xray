@@ -1,0 +1,17 @@
+/* Delivery analytics page */
+.deliveryCards section:first-child { background: #f6e3d3; border-top-color: #b06130; }
+.deliveryCards p { margin-top: 4px; }
+.charts { margin-top: 0; }
+.charts > .panel { align-self: stretch; }
+.lateTrend button i { background: #d9a581; }
+.lateTrend button[aria-pressed="true"] i { background: #b06130; }
+.stateScroll { max-height: 430px; overflow: auto; margin-top: 12px; border: 1px solid #e4e8dc; border-radius: 8px; }
+.stateTable thead { position: sticky; top: 0; z-index: 1; }
+.stateTable th, .stateTable td { padding: 7px 12px; }
+.stateTable tbody th { text-transform: none; }
+.stateTable sup { color: #8a6a3d; margin-left: 2px; }
+.stateTable .smallSample { color: #7d8d81; }
+.rateCell { display: inline-flex; align-items: center; justify-content: flex-end; gap: 10px; min-width: 150px; }
+.rateCell .rankTrack { width: 80px; margin: 0; flex: none; }
+.rateCell .rankTrack i { background: #b06130; }
+.tableNote { margin-top: 8px; font-size: .8rem; color: #516357; }
