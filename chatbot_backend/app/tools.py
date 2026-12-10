@@ -1,10 +1,12 @@
 """Tools the agent can call.
 
-Every tool reads from two VIEWS only (see sql/02_views.sql):
+The fixed reporting tools read from two VIEWS only (see sql/02_views.sql):
   v_review_problems : one row per analyzed review (written comment, rating <= 2)
   v_problem_catalog : one row per problem (id, name, category)
+Their SQL text is built only from fixed fragments; user/LLM values always go through parameters.
 
-SQL text is built only from fixed fragments; user/LLM values always go through parameters.
+query_database runs one model-written SELECT on the approved tables (see schema.py), after
+sql_validator.validate_sql, for questions the fixed tools cannot answer (sellers, sales, delivery...).
 """
 from __future__ import annotations
 
@@ -13,7 +15,7 @@ import re
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from .errors import ToolError
-from .sql_guard import ALLOWED_RELATIONS, validate_select
+from .sql_validator import validate_sql
 
 NAMED = "problem_id >= 0 AND category NOT IN ('Unclassified', 'Needs splitting', 'No specific issue')"
 LOW_TOTAL = 30          # below this many comments, warn that percentages are unstable
@@ -22,6 +24,7 @@ MAX_TEXT_CHARS = 400
 _SELLER_RE = re.compile(r"^[A-Za-z0-9_\-]{1,64}$")
 
 FetchAll = Callable[..., List[Dict[str, Any]]]
+RunSql = Callable[[str], List[Dict[str, Any]]]
 
 
 def _date(value: Any, name: str) -> Optional[dt.date]:
@@ -52,11 +55,15 @@ def _where(parts: List[str]) -> str:
 
 class Toolbox:
     def __init__(self, fetch_all: FetchAll, *, max_rows: int = 200, forced_seller_id: Optional[str] = None,
-                 allow_custom_sql: bool = True):
+                 run_sql: Optional[RunSql] = None, sql_tables: Optional[Dict[str, List[str]]] = None):
+        """run_sql + sql_tables enable query_database. It stays off in seller-scoped chats, because a
+        free query could read other sellers' data."""
         if forced_seller_id is not None and not _SELLER_RE.match(forced_seller_id):
             raise ValueError("invalid forced_seller_id")
         self._q = fetch_all
-        self.allow_custom_sql = allow_custom_sql and not forced_seller_id
+        self._run_sql = run_sql
+        self.sql_tables = dict(sql_tables or {})
+        self.allow_custom_sql = bool(run_sql and self.sql_tables and not forced_seller_id)
         self.max_rows = max_rows
         self.forced_seller_id = forced_seller_id
 
@@ -231,13 +238,15 @@ class Toolbox:
                        f"WHERE {NAMED} ORDER BY category", {})
         return [r["category"] for r in rows]
 
-    def run_sql(self, query: str) -> Dict[str, Any]:
-        cleaned = validate_select(query)
-        wrapped = f"SELECT * FROM ({cleaned}) AS q LIMIT {int(self.max_rows) + 1}"
-        rows = self._q(wrapped, None)
-        truncated = len(rows) > self.max_rows
-        return {"row_count": min(len(rows), self.max_rows), "truncated": truncated,
-                "rows": rows[: self.max_rows]}
+    def query_database(self, query: str) -> Dict[str, Any]:
+        if not self.allow_custom_sql:
+            raise ToolError("query_database is not available in this chat.")
+        cleaned = validate_sql(query, self.sql_tables)
+        rows = self._run_sql(f"SELECT * FROM ({cleaned}) AS agent_query LIMIT {int(self.max_rows) + 1}")
+        columns = list(rows[0].keys()) if rows else []
+        kept = rows[: self.max_rows]
+        return {"columns": columns, "row_count": len(kept), "truncated": len(rows) > self.max_rows,
+                "rows": [[row[c] for c in columns] for row in kept]}
 
     # --------------------------------------------------------------- registry
     def registry(self) -> Dict[str, Callable[..., Any]]:
@@ -248,12 +257,12 @@ class Toolbox:
             "list_problems": self.list_problems,
         }
         if self.allow_custom_sql:
-            tools["run_sql"] = self.run_sql
+            tools["query_database"] = self.query_database
         return tools
 
     def schemas(self) -> List[Dict[str, Any]]:
         return tool_schemas(include_run_sql=self.allow_custom_sql,
-                            seller_scoped=bool(self.forced_seller_id))
+                            seller_scoped=bool(self.forced_seller_id), max_rows=self.max_rows)
 
 
 _SCOPE_PROPS = {
@@ -263,7 +272,8 @@ _SCOPE_PROPS = {
 }
 
 
-def tool_schemas(include_run_sql: bool = True, seller_scoped: bool = False) -> List[Dict[str, Any]]:
+def tool_schemas(include_run_sql: bool = True, seller_scoped: bool = False,
+                 max_rows: int = 200) -> List[Dict[str, Any]]:
     scope = {} if seller_scoped else dict(_SCOPE_PROPS)
     date_only = {k: v for k, v in _SCOPE_PROPS.items() if k != "seller_id"} if seller_scoped else scope
 
@@ -297,11 +307,10 @@ def tool_schemas(include_run_sql: bool = True, seller_scoped: bool = False) -> L
     ]
     if include_run_sql:
         schemas.append(fn(
-            "run_sql",
-            "LAST RESORT for questions the other tools cannot answer. One read-only SELECT on the views "
-            "v_review_problems(review_id, order_id, seller_id, review_date, review_month, score, text, "
-            "topic_probability, problem_id, problem_name, category, is_unclassified) and "
-            "v_problem_catalog(problem_id, problem_name, category). No comments, no semicolons, "
-            "no double quotes, no EXTRACT (use review_month).",
-            {"query": {"type": "string"}}, ["query"]))
+            "query_database",
+            "Run ONE read-only PostgreSQL SELECT (CTEs allowed) on the tables listed under DATABASE in the "
+            "system prompt. Use it for questions the other tools cannot answer: sellers, products, sales, "
+            "payments, customers, delivery outcomes, or complaints combined with any of these. "
+            f"At most {max_rows} rows are returned. If it fails, read the error, fix the query and retry.",
+            {"query": {"type": "string", "description": "One PostgreSQL SELECT statement."}}, ["query"]))
     return schemas
