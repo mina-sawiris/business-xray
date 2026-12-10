@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import DeliveryProblems from './DeliveryProblems'
 
 const number = new Intl.NumberFormat('en-US')
 const percent = new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 2 })
@@ -165,6 +166,7 @@ export default function App() {
       </header>
       {yearError && <p role="alert">Year options could not be loaded. Refresh to retry.</p>}
       <Dashboard key={year} year={year} />
+      <DeliveryProblems />
     </main>
   )
 }
