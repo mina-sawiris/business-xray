@@ -42,21 +42,21 @@ Examples
 Windows PowerShell:
 
     $env:AZURE_TRANSLATOR_KEY="YOUR_KEY"
-    python src/analytics/stage2/translate_reviews.py --limit 20
+    python src/analytics/stage2/translate_reviews_azure.py --limit 20
 
 Windows Command Prompt:
 
     set AZURE_TRANSLATOR_KEY=YOUR_KEY
-    python src/analytics/stage2/translate_reviews.py --limit 20
+    python src/analytics/stage2/translate_reviews_azure.py --limit 20
 
 Linux/macOS:
 
     export AZURE_TRANSLATOR_KEY="YOUR_KEY"
-    python src/analytics/stage2/translate_reviews.py --limit 20
+    python src/analytics/stage2/translate_reviews_azure.py --limit 20
 
 After confirming that the test works, run without --limit:
 
-    python src/analytics/stage2/translate_reviews.py
+    python src/analytics/stage2/translate_reviews_azure.py
 
 Safe to stop and rerun: completed translations are saved in a cache file next
 to the output and are not submitted to the API twice.

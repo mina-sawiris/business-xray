@@ -1,11 +1,22 @@
+# Local development: data pipeline, dashboard API, text-to-SQL validator and tests.
+# The deployed services install their own lists:
+#   src/requirements.txt             dashboard API (Vercel "backend" service)
+#   chatbot_backend/requirements.txt AI assistant (Vercel "chatbot" service)
 pandas>=2.0
 SQLAlchemy>=2.0
 psycopg2-binary>=2.9
 python-dotenv>=1.0
-pytest>=8.0
-jupyter
-matplotlib
-streamlit>=1.35
-plotly>=5.20
 fastapi>=0.165
 uvicorn>=0.54.0
+sqlglot==30.39.0
+pytest>=8.0
+
+# Notebooks
+jupyter
+matplotlib
+plotly>=5.20
+
+# Stage 2 scripts, only needed to re-run them:
+#   translate_reviews_azure.py  -> requests
+#   score_sentiment.py          -> transformers, torch
+#   load_review_analysis.py     -> psycopg[binary]

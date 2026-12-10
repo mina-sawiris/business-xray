@@ -5,12 +5,12 @@ validate.py - independent validation of the PREPARED Olist files (Business X-Ray
 Location in repo : src/data/validate.py
 Reads            : data/processed/*.csv   (the files Youssef loads, read back from disk)
                    data/raw/*.csv         (only to reconcile counts and totals; never modified)
-Writes           : docs/validation_summary.md
+Writes           : docs/stage1_data_preparation/validation_summary.md
 Exit code        : 0 = no blocking errors, 1 = at least one ERROR check failed
 
 Run from anywhere:
     python src/data/validate.py
-    python src/data/validate.py --raw data/raw --processed data/processed --report docs/validation_summary.md
+    python src/data/validate.py --raw data/raw --processed data/processed --report docs/stage1_data_preparation/validation_summary.md
 
 Why a separate script from clean.py?
   clean.py checks its own work in memory. This script re-reads the files from disk the way a
@@ -36,7 +36,7 @@ except IndexError:
     REPO_ROOT = Path.cwd()
 
 # ----------------------------------------------------------------------
-# The contract (must match clean.py and docs/cleaning_rules.md section 3)
+# The contract (must match clean.py and docs/stage1_data_preparation/cleaning_rules.md section 3)
 # ----------------------------------------------------------------------
 PROCESSED_FILES = {
     "orders": "orders.csv",
@@ -482,7 +482,7 @@ def main():
     ap = argparse.ArgumentParser(description="Validate the prepared Olist files (read-only).")
     ap.add_argument("--raw", default=str(REPO_ROOT / "data" / "raw"))
     ap.add_argument("--processed", default=str(REPO_ROOT / "data" / "processed"))
-    ap.add_argument("--report", default=str(REPO_ROOT / "docs" / "validation_summary.md"))
+    ap.add_argument("--report", default=str(REPO_ROOT / "docs" / "stage1_data_preparation" / "validation_summary.md"))
     args = ap.parse_args()
     raw_dir, proc_dir, report = Path(args.raw), Path(args.processed), Path(args.report)
 

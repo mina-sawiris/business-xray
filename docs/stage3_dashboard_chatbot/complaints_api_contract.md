@@ -29,4 +29,4 @@ window.addEventListener('xray:investigate', e => e.detail)
 //   scope: 'Written reviews rated 1-2 stars; topic -1 ...'
 // }
 ```
-The chatbot should put `filters` and `selection` into the prompt and apply them to every SQL query it writes, and should load `docs/complaints_domain_guidelines.md` as domain context.
+The chatbot should put `filters` and `selection` into the prompt and apply them to every SQL query it writes, and should load `docs/stage3_dashboard_chatbot/complaints_domain_guidelines.md` as domain context.
