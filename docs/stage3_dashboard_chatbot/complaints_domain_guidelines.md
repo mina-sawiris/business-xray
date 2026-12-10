@@ -104,4 +104,4 @@ Read-only `SELECT` on: `order_reviews` (score, English and original text, `analy
 
 ## 8. Where the numbers come from
 
-Review text: `data/stage2/olist bertopic/` (BERTopic, run `2026-12-07`, `MIN_CLUSTER_SIZE=20`, `all-MiniLM-L6-v2`). Delivery outcomes: `order_delivery` (Neamat). Translations: `translated_reviews.csv` (Heba, Azure Translator). The translation and the topic names have not been fully audited; a 100-review hand-labelled sentiment check exists (test accuracy 0.72), but there is no equivalent topic-accuracy check yet.
+Review text: `data/stage2/topics/` (BERTopic, run `2026-12-07`, `MIN_CLUSTER_SIZE=20`, `all-MiniLM-L6-v2`). Delivery outcomes: `order_delivery` (Neamat). Translations: `translated_reviews.csv` (Heba, Azure Translator). The translation and the topic names have not been fully audited; a 100-review hand-labelled sentiment check exists (test accuracy 0.72), but there is no equivalent topic-accuracy check yet.

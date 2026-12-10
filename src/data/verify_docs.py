@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pandas as pd
 
-DATA = Path(sys.argv[1] if len(sys.argv) > 1 else "Data/processed")
+DATA = Path(sys.argv[1] if len(sys.argv) > 1 else "data/processed")
 ZIPS = {
     "customer_zip_code_prefix": str,
     "seller_zip_code_prefix": str,

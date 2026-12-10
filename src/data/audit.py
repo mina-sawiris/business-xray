@@ -4,11 +4,11 @@ audit.py - read-only data-quality audit of the 9 Olist CSV files.
 
 Location in repo : src/data/audit.py
 Reads            : data/raw/*.csv          (never modified)
-Writes           : docs/audit_report.md    (plus the same text on screen)
+Writes           : docs/stage1_data_preparation/audit_report.md    (plus the same text on screen)
 
 Run from the repo root:
     python src/data/audit.py
-    python src/data/audit.py --raw Data/raw --out docs/audit_report.md
+    python src/data/audit.py --raw data/raw --out docs/stage1_data_preparation/audit_report.md
 
 The report is meant to drive cleaning_rules.md: every number here is a
 candidate rule (retain / correct / exclude / flag).
@@ -395,7 +395,7 @@ def audit_integrity(t):
 def main():
     ap = argparse.ArgumentParser(description="Audit the raw Olist CSVs (read-only).")
     ap.add_argument("--raw", default="data/raw", help="folder with the 9 raw CSVs")
-    ap.add_argument("--out", default="docs/audit_report.md", help="markdown report path")
+    ap.add_argument("--out", default="docs/stage1_data_preparation/audit_report.md", help="markdown report path")
     args = ap.parse_args()
 
     raw_dir = Path(args.raw)

@@ -17,7 +17,7 @@ else:  # Vercel starts app:app from the src service root.
 
 router = APIRouter(prefix="/api/complaints")
 
-# Categories that are not a named complaint (see docs/complaints_domain_guidelines.md).
+# Categories that are not a named complaint (see docs/stage3_dashboard_chatbot/complaints_domain_guidelines.md).
 NOT_NAMED = ("Unclassified", "Needs splitting", "No specific issue")
 NAMED_SQL = "t.category NOT IN ('Unclassified', 'Needs splitting', 'No specific issue')"
 

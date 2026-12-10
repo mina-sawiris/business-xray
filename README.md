@@ -13,19 +13,16 @@ Business X-Ray links what customers **say** with what the order records **show**
 - **Complaint topics**: BERTopic groups 10,723 written 1-2 star reviews into 100 topics. The topics were named by hand and grouped into categories (Delivery, Order fulfillment, Product quality, ...).
 - **Delivery outcomes** for every order: on time, late or unknown, plus whether the seller missed the carrier handoff deadline.
 - **Web dashboard** with three pages: Commerce Overview, Customer Complaints (drill down from category to topic to the original reviews) and Delivery Analytics.
-- **AI chatbot (text-to-SQL agent)**: answers business questions in plain language. It turns each question into one validated, read-only SQL query and runs it under a restricted database role. "Investigate with AI" on the Complaints page opens the chatbot with the page's current filters and selection.
+- **AI assistant** on the Complaints and Delivery pages: answers business questions in plain language. The model calls tools and the backend runs read-only SQL under a restricted database role. "Investigate with AI" and "Ask AI" buttons open it with the page's filters and a ready question.
 
 ## Architecture
-![Architecture](docs/architecture.png)
-- **Data pipeline (`src/data`)**: audits the raw Olist CSVs, applies the cleaning rules (`docs/cleaning_rules.md`), writes `data/processed/`, loads PostgreSQL and validates row counts and keys.
+![Architecture](docs/images/architecture.png)
+- **Data pipeline (`src/data`)**: audits the raw Olist CSVs, applies the cleaning rules (`docs/stage1_data_preparation/cleaning_rules.md`), writes `data/processed/`, loads PostgreSQL and validates row counts and keys.
 - **NLP / analytics (`src/analytics/stage2`, BERTopic notebooks)**: translation (Azure AI Translator), sentiment scoring (`cardiffnlp/twitter-roberta-base-sentiment-latest`), complaint topic modelling (BERTopic + `all-MiniLM-L6-v2` embeddings) and delivery-outcome analysis.
 - **PostgreSQL database (Neon in production, PostgreSQL 16 in Docker locally)**: Stage 1 tables and views (`dashboard_kpis`, `order_metrics`), plus `complaint_topics`, review-level topic assignments, `order_delivery` and `delivery_summary`.
 - **FastAPI backend (`src/app.py`, `src/complaints.py`)**: read-only `/api/...` endpoints for overview, commerce, delivery and complaints, with filters for year, rating, delivery outcome and state.
-- **React + Vite frontend (`frontend/`)**: the three dashboard pages and the chatbot. "Investigate with AI" sends the `xray:investigate` event with the page, filters and selection to the chatbot.
-- **Text-to-SQL agent (`src/agent/text_to_sql`)**: powers the chatbot. It builds the schema context from the live database and loads the complaints domain guidelines. Each query passes a `sqlglot` validator (one SELECT, approved tables only) and runs as the read-only `xray_agent` role with a 10 s timeout and a 200-row limit. Failed queries are retried with the error message as feedback.
-
-## Screenshots
-![UI](docs/ui.png)
+- **React + Vite frontend (`frontend/`)**: the three dashboard pages (`frontend/src/pages/`) and the AI assistant panel (`frontend/src/components/AiChat.jsx`). "Investigate with AI" sends the `xray:investigate` event with the page, filters and selection to the chatbot.
+- **AI assistant service (`chatbot_backend/`)**: a separate FastAPI service using Azure OpenAI (gpt-4.1-mini). The model never connects to the database: it calls tools and the backend runs the SQL. Fixed tools answer complaint questions; delivery tools judge lateness from promised vs actual delivery dates; `query_database` runs one model-written SELECT for other questions. Every query passes a `sqlglot` validator (one SELECT, approved tables only) and runs read-only as the `xray_agent` role with a row limit and a timeout. The validator and schema context started from the text-to-SQL module in `src/agent/text_to_sql`.
 
 ## Live Demo
 https://business-xray-1.vercel.app
@@ -41,7 +38,8 @@ https://business-xray-1.vercel.app
 | Backend / API | Python 3.12, FastAPI, Uvicorn, SQLAlchemy, psycopg2, pandas, sqlglot (SQL validation) |
 | Models / NLP | Azure AI Translator, Hugging Face `cardiffnlp/twitter-roberta-base-sentiment-latest` (sentiment), BERTopic 0.17 + sentence-transformers `all-MiniLM-L6-v2` + UMAP + HDBSCAN (topics) |
 | Database | PostgreSQL 16 (Docker, local), Neon serverless PostgreSQL (production) |
-| Deployment | Vercel (frontend + FastAPI backend); `render.yaml` also included for Render |
+| AI assistant | Azure OpenAI gpt-4.1-mini (OpenAI SDK), tool calling, sqlglot validation |
+| Deployment | Vercel, three services from `vercel.json`: frontend, dashboard API, AI assistant |
 | Analysis / testing | Jupyter, matplotlib, plotly, pytest |
 
 ## Dataset
@@ -50,7 +48,7 @@ https://business-xray-1.vercel.app
 - About 100k orders from a Brazilian marketplace, September 2016 to October 2018, in 9 linked tables: orders (99,441), order items (112,650), payments (103,886), reviews (98,673), customers (99,441), sellers (3,095), products (32,951), category translation and geolocation.
 - Reviews have a 1-5 star score and an optional comment in Portuguese (41.3% have text).
 - **Why this dataset:** it is one of the few public datasets where customer feedback (stars and free text) can be joined to operational records of the same order (purchase, carrier and delivery dates, estimated delivery, seller, product). That join is what root-cause analysis needs.
-- Quality issues and how they were handled are in [docs/dataset_quality_overview.md](docs/dataset_quality_overview.md), [docs/cleaning_rules.md](docs/cleaning_rules.md) and [docs/data_dictionary.md](docs/data_dictionary.md).
+- Quality issues and how they were handled are in [docs/stage1_data_preparation/dataset_quality_overview.md](docs/stage1_data_preparation/dataset_quality_overview.md), [docs/stage1_data_preparation/cleaning_rules.md](docs/stage1_data_preparation/cleaning_rules.md) and [docs/stage1_data_preparation/data_dictionary.md](docs/stage1_data_preparation/data_dictionary.md).
 
 ## Experiments & Results
 | Experiment | Setting | Result |
@@ -64,12 +62,20 @@ https://business-xray-1.vercel.app
 | Complaints data checks | 26 test cases with SQL-computed expected answers (`tests/complaints_cases_build.py --check`) | 26 cases with verified answers, including a prompt-injection case; `--check` fails if the database drifts |
 | Text-to-SQL safety | `sqlglot` validator, unit tests for allowed and blocked queries (`tests/test_sql_validator.py`) | Non-SELECT, multi-statement and non-approved-table queries are rejected |
 
+## Where each stage lives
+| Stage | Code | Data | Documents |
+|---|---|---|---|
+| 1. Data preparation | `src/data/`, `src/db/schema.sql`, `notebooks/02_eda_and_kpis.ipynb` | `data/raw/` → `data/processed/` | `docs/stage1_data_preparation/` |
+| 2. Analysis (translation, sentiment, topics, delivery) | `src/analytics/stage2/`, `notebooks/03-04_bertopic_*`, `src/db/` loaders | `data/stage2/` | `docs/stage2_analysis/`, `docs/handovers/` |
+| 3. Dashboard and AI assistant | `src/app.py`, `src/complaints.py`, `frontend/`, `chatbot_backend/` | Neon PostgreSQL | `docs/stage3_dashboard_chatbot/`, `chatbot_backend/README.md` |
+
+All documents are listed in [docs/README.md](docs/README.md).
+
 ## Installation
 ```bash
 git clone https://github.com/mina-sawiris/business-xray.git
 cd business-xray
 pip install -r requirements.txt
-pip install -r requirements-sql-agent.txt        # only for the text-to-SQL agent
 
 # 1. Database (PostgreSQL 16 in Docker)
 cp .env.example .env                             # Windows: copy .env.example .env, then set the password
@@ -78,195 +84,83 @@ python -m src.data.load_postgres                 # creates schema + loads data/p
 python -m src.data.validate_db                   # row counts, key integrity, join safety
 
 # 2. Stage 2 results
-#   run data/stage2/olist bertopic/bertopic_output/Business_XRay_Neon_Stage2.sql in your database
-python "data/stage2/olist bertopic/bertopic_output/load_review_analysis.py" \
-       "data/stage2/olist bertopic/bertopic_output/reviews_with_problem_id.csv" --apply
+#   run src/db/complaint_topics.sql in your database (creates and fills complaint_topics)
+python src/db/load_review_analysis.py data/stage2/topics/reviews_with_problem_id.csv --apply
 python -m src.db.load_stage2_delivery
 
 # 3. Run the app
-python -m uvicorn src.app:app --port 8000        # API on http://localhost:8000
+python -m uvicorn src.app:app --port 8000        # dashboard API on http://localhost:8000
 npm --prefix frontend install
 npm --prefix frontend run dev                    # dashboard (Vite dev server)
+#   AI assistant on port 8001: see chatbot_backend/README.md
 
 # 4. Tests
 python -m pytest tests
 python -m tests.complaints_cases_build --check
+cd chatbot_backend && python -m unittest discover -s tests -t .
 ```
-More detail: [DB_SETUP.md](DB_SETUP.md). Production uses `DATABASE_URL` (Neon), and the agent uses `AGENT_DATABASE_URL` (read-only `xray_agent` role).
+More detail: [docs/stage1_data_preparation/database_setup.md](docs/stage1_data_preparation/database_setup.md). Production uses `DATABASE_URL` (Neon) for the dashboard API and `AGENT_DATABASE_URL` (read-only `xray_agent` role) for the AI assistant.
 
 ## Project Structure
 ```
 business-xray/
-├── data/                                           # datasets and analysis outputs
-│   ├── processed/                                  # cleaned tables loaded into PostgreSQL
-│   │   ├── excluded/                               # older duplicate reviews (not loaded)
-│   │   │   └── order_reviews_superseded.csv
-│   │   ├── customers.csv
-│   │   ├── geolocation.csv
-│   │   ├── order_items.csv
-│   │   ├── order_payments.csv
-│   │   ├── order_reviews.csv
-│   │   ├── orders.csv
-│   │   ├── product_category_translation.csv
-│   │   ├── products.csv
-│   │   └── sellers.csv
-│   ├── raw/                                        # original Olist CSVs
-│   │   ├── data-comparison.ipynb
-│   │   ├── olist_customers_dataset.csv
-│   │   ├── olist_geolocation_dataset.csv
-│   │   ├── olist_order_items_dataset.csv
-│   │   ├── olist_order_payments_dataset.csv
-│   │   ├── olist_order_reviews_dataset.csv
-│   │   ├── olist_order_reviews_dataset_translated.csv
-│   │   ├── olist_orders_dataset.csv
-│   │   ├── olist_products_dataset.csv
-│   │   ├── olist_sellers_dataset.csv
-│   │   └── product_category_name_translation.csv
-│   └── stage2/                                     # NLP and delivery analysis outputs
-│       ├── audit/                                  # review text vs star-rating mismatch review
-│       │   └── mismatch_review.xlsx
-│       ├── delivery/                               # on-time / late outcome per order
-│       │   ├── delivery_summary.csv
-│       │   └── order_delivery.csv
-│       ├── olist bertopic/                         # complaint topic modelling
-│       │   ├── bertopic_output/                    # saved BERTopic run and topic names
-│       │   │   ├── bertopic_model/                 # trained BERTopic model
-│       │   │   │   ├── config.json
-│       │   │   │   ├── ctfidf.safetensors
-│       │   │   │   ├── ctfidf_config.json
-│       │   │   │   ├── topic_embeddings.safetensors
-│       │   │   │   └── topics.json
-│       │   │   ├── Business_XRay_Neon_Stage2.sql   # creates and fills complaint_topics
-│       │   │   ├── embeddings.npy
-│       │   │   ├── embeddings_source_rows.npy
-│       │   │   ├── load_review_analysis.py         # loads review translations + topics
-│       │   │   ├── problem_monthly_counts.csv
-│       │   │   ├── problems_clean.csv
-│       │   │   ├── problems_clean_edited.csv
-│       │   │   ├── problems_edited.xlsx
-│       │   │   ├── problems_for_editing.xlsx
-│       │   │   ├── README.md
-│       │   │   ├── reviews_with_problem_id.csv
-│       │   │   └── run_config.json
-│       │   ├── bertopic_olist_1000.ipynb
-│       │   ├── bertopic_olist_final.ipynb          # final topic-modelling notebook
-│       │   └── translated_reviews.csv
-│       ├── reviews/                                # translated reviews and hand labels
-│       │   ├── _labeling/                          # 100-review hand-labelling sample
-│       │   │   ├── labeling_sheet.csv
-│       │   │   ├── labeling_sheet.xlsx
-│       │   │   ├── sample_manifest_PRIVATE.csv
-│       │   │   └── test_labels_PRIVATE.csv
-│       │   ├── .azure_translation_cache.json
-│       │   ├── development_labels.csv
-│       │   ├── test_texts.csv
-│       │   └── translated_reviews.csv
-│       └── sentiment/                              # sentiment model comparison and test results
-│           ├── dev_grid_cardiff.csv
-│           ├── dev_grid_nlptown.csv
-│           ├── dev_results.json
-│           ├── evaluation.md
-│           ├── frozen_config.json
-│           ├── test_metrics.json
-│           └── test_predictions.csv
-├── docs/                                           # project documentation
-│   ├── Handover/
-│   │   └── Stage2 handover.md
-│   ├── architecture.png                            # architecture diagram
-│   ├── audit_report.md
-│   ├── cleaning_log.md
-│   ├── cleaning_rules.md
-│   ├── complaints_api_contract.md                  # complaints API + chatbot event contract
-│   ├── complaints_domain_guidelines.md             # domain rules for the agent
-│   ├── complaints_test_cases.md
-│   ├── data_dictionary.md                          # column-level description of every table
-│   ├── dataset_quality_overview.md
-│   ├── erd.md
-│   ├── erd.png
-│   ├── Stage 3 - heba Handover.md
-│   ├── stage1_findings.md
-│   ├── stage2-mina-handover.md
-│   ├── stage2_delivery_handoff.md
-│   └── Stage2_handover.md
-├── frontend/                                       # React + Vite dashboard
-│   ├── public/
-│   │   ├── favicon.svg
-│   │   └── icons.svg
-│   ├── src/                                        # React components and styles
-│   │   ├── assets/
-│   │   │   ├── hero.png
-│   │   │   ├── react.svg
-│   │   │   └── vite.svg
-│   │   ├── App.css
-│   │   ├── App.jsx                                 # Commerce Overview + Delivery Analytics pages
-│   │   ├── complaints.css
-│   │   ├── Complaints.jsx                          # Customer Complaints page
-│   │   ├── index.css
-│   │   └── main.jsx
-│   ├── .gitignore
-│   ├── .oxlintrc.json
-│   ├── index.html
-│   ├── package-lock.json
-│   ├── package.json
-│   ├── README.md
-│   └── vite.config.js
-├── notebooks/                                      # EDA and KPI analysis
-│   └── EDA_and_KPI.ipynb
-├── src/                                            # Python backend and pipelines
-│   ├── agent/                                      # AI agent
-│   │   └── text_to_sql/                            # question → validated read-only SQL
-│   │       ├── __init__.py
-│   │       ├── check_access.py
-│   │       ├── db.py
-│   │       ├── engine.py
-│   │       ├── executor.py
-│   │       ├── schema_context.py
-│   │       └── validator.py                        # sqlglot safety checks
-│   ├── analytics/                                  # KPI metrics and Stage 2 scripts
-│   │   ├── stage2/                                 # NLP and delivery analysis outputs
-│   │   │   ├── analyze_delivery.py                 # delivery outcome analysis
-│   │   │   ├── inspect_dev_errors.py
-│   │   │   ├── sample_reviews_for_labeling.py
-│   │   │   ├── score_sentiment.py                  # sentiment labelling
-│   │   │   ├── split_labeled_sample.py
-│   │   │   └── translate_reviews_azure.py          # Azure AI Translator
-│   │   ├── __init__.py
-│   │   ├── metrics.py                              # KPI definitions (pandas)
-│   │   └── queries.sql
-│   ├── data/                                       # audit, cleaning, loading, validation
-│   │   ├── __init__.py
-│   │   ├── audit.py
-│   │   ├── clean.py                                # cleaning rules → data/processed
-│   │   ├── load_postgres.py                        # creates schema + loads CSVs
-│   │   ├── validate.py
-│   │   ├── validate_db.py
-│   │   └── verify_docs.py
-│   ├── db/                                         # schema, connection, Stage 2 loader
-│   │   ├── __init__.py
+├── frontend/                          # React + Vite dashboard (Vercel service "frontend")
+│   └── src/
+│       ├── main.jsx                   # entry point
+│       ├── App.jsx                    # page navigation and the purchase-year filter
+│       ├── api.js                     # fetch helper for the dashboard API
+│       ├── pages/
+│       │   ├── CommerceOverview.jsx   # sales, monthly orders, leading categories
+│       │   ├── Complaints.jsx         # complaint groups → topics → reviews
+│       │   └── DeliveryAnalytics.jsx  # late deliveries, seller handoff, states
+│       ├── components/
+│       │   └── AiChat.jsx             # AI assistant panel
+│       └── styles/
+├── src/                               # dashboard API + data pipelines (Vercel service "backend")
+│   ├── app.py                         # FastAPI: commerce, delivery, categories, reviews
+│   ├── complaints.py                  # /api/complaints/* endpoints
+│   ├── requirements.txt               # dependencies of the deployed API
+│   ├── data/                          # Stage 1: audit → clean → load PostgreSQL → validate
+│   ├── db/
+│   │   ├── schema.sql                 # tables and dashboard views
 │   │   ├── connection.py
-│   │   ├── load_stage2_delivery.py
-│   │   └── schema.sql
-│   ├── __init__.py
-│   ├── app.py                                      # FastAPI app (API + static dashboard)
-│   ├── complaints.py                               # Complaints API router
-│   └── requirements.txt
-├── tests/                                          # data, delivery, SQL validator, complaint cases
-│   ├── complaints_cases_build.py
-│   ├── complaints_test_cases.json
-│   ├── evaluate_sql.py
-│   ├── test_data_quality.py
-│   ├── test_delivery.py
-│   └── test_sql_validator.py
-├── .env.example
-├── .gitignore
-├── DB_SETUP.md
-├── docker-compose.yml                              # local PostgreSQL 16
-├── README.md
-├── render.yaml                                     # Render deployment
-├── requirements-sql-agent.txt
-├── requirements-web.txt
-├── requirements.txt
-└── vercel.json                                     # Vercel deployment
+│   │   ├── complaint_topics.sql       # Stage 2: creates and fills complaint_topics
+│   │   ├── load_review_analysis.py    # Stage 2: review translations + topic per review
+│   │   └── load_stage2_delivery.py    # Stage 2: order_delivery + delivery_summary
+│   ├── analytics/
+│   │   ├── metrics.py, queries.sql    # Stage 1 KPI definitions
+│   │   └── stage2/                    # translation, sentiment, delivery-outcome scripts
+│   └── agent/text_to_sql/             # SQL validator, schema context, access check
+├── chatbot_backend/                   # AI assistant API (Vercel service "chatbot")
+│   ├── app/                           # main.py, agent loop, prompts, tools, delivery tools
+│   ├── sql/                           # Neon views and read-only role
+│   └── tests/
+├── data/
+│   ├── raw/                           # original Olist CSVs (never modified)
+│   ├── processed/                     # cleaned tables loaded into PostgreSQL
+│   └── stage2/
+│       ├── reviews/                   # English translations + hand-labelled sample
+│       ├── sentiment/                 # model comparison and final test results
+│       ├── topics/                    # BERTopic run: model, topic names, topic per review
+│       ├── delivery/                  # on-time / late outcome per order
+│       └── audit/                     # review text vs star-rating mismatch check
+├── notebooks/
+│   ├── 01_raw_vs_translated_reviews.ipynb
+│   ├── 02_eda_and_kpis.ipynb
+│   ├── 03_bertopic_trial_1000_reviews.ipynb
+│   └── 04_bertopic_final.ipynb
+├── docs/
+│   ├── README.md                      # index of every document
+│   ├── images/                        # architecture diagram, ERD
+│   ├── stage1_data_preparation/
+│   ├── stage2_analysis/
+│   ├── stage3_dashboard_chatbot/
+│   └── handovers/                     # each member's handover notes
+├── tests/                             # data quality, delivery, SQL validator, complaint cases
+├── docker-compose.yml                 # local PostgreSQL 16
+├── requirements.txt                   # local development
+├── vercel.json                        # deploys frontend, backend and chatbot
+└── .env.example
 ```
 
 ## Team

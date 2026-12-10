@@ -4,10 +4,10 @@
 
 ## 1. What I did
 
-1. Rebuilt the Stage 1 and Stage 2 database locally from the repo (Stage 1 loader, `Business_XRay_Neon_Stage2.sql`, `load_review_analysis.py`, `load_stage2_delivery.py`) so everything below was tested on real data, not on assumptions.
+1. Rebuilt the Stage 1 and Stage 2 database locally from the repo (Stage 1 loader, `src/db/complaint_topics.sql`, `src/db/load_review_analysis.py`, `src/db/load_stage2_delivery.py`) so everything below was tested on real data, not on assumptions.
 2. Replaced the two complaint endpoints in `src/app.py` with a new router, `src/complaints.py`. It adds filters (purchase year, rating, delivery outcome, customer state) and endpoints for summary, categories, topics, monthly trend and review evidence.
-3. Rewrote the Complaints page (`frontend/src/Complaints.jsx` + `complaints.css`): coverage funnel, KPI cards, category chart, topic drill-down, monthly trend, review evidence with the original Portuguese, and an "Investigate with AI" button.
-4. Wrote the domain guidelines for the agent (`docs/complaints_domain_guidelines.md`).
+3. Rewrote the Complaints page (`frontend/src/pages/Complaints.jsx` + `complaints.css`): coverage funnel, KPI cards, category chart, topic drill-down, monthly trend, review evidence with the original Portuguese, and an "Investigate with AI" button.
+4. Wrote the domain guidelines for the agent (`docs/stage3_dashboard_chatbot/complaints_domain_guidelines.md`).
 5. Wrote 26 test cases whose expected answers are computed by SQL (`tests/complaints_cases_build.py`, `tests/complaints_test_cases.json`).
 
 ## 2. Where the results are
@@ -15,10 +15,10 @@
 | Item | Path |
 | --- | --- |
 | Complaints API | `src/complaints.py` (included from `src/app.py`) |
-| Complaints page | `frontend/src/Complaints.jsx`, `frontend/src/complaints.css` |
-| Agent domain guidelines | `docs/complaints_domain_guidelines.md` |
-| API and chatbot contract | `docs/complaints_api_contract.md` |
-| Test cases (readable) | `docs/complaints_test_cases.md` |
+| Complaints page | `frontend/src/pages/Complaints.jsx`, `frontend/src/styles/complaints.css` |
+| Agent domain guidelines | `docs/stage3_dashboard_chatbot/complaints_domain_guidelines.md` |
+| API and chatbot contract | `docs/stage3_dashboard_chatbot/complaints_api_contract.md` |
+| Test cases (readable) | `docs/stage3_dashboard_chatbot/complaints_test_cases.md` |
 | Test cases (machine-readable) + builder | `tests/complaints_test_cases.json`, `tests/complaints_cases_build.py` |
 
 ## 3. Rules I applied
@@ -51,7 +51,7 @@
 
 ## 5. How the page and the chatbot connect
 
-The page fires a browser event, `xray:investigate`, when the user presses "Investigate with AI". Its payload holds `page`, `filters`, `selection`, `question` and `scope`. Mina's chatbot should listen for it, add `filters` and `selection` to every SQL query it writes, and load `docs/complaints_domain_guidelines.md` as domain context. Full details are in `docs/complaints_api_contract.md`.
+The page fires a browser event, `xray:investigate`, when the user presses "Investigate with AI". Its payload holds `page`, `filters`, `selection`, `question` and `scope`. Mina's chatbot should listen for it, add `filters` and `selection` to every SQL query it writes, and load `docs/stage3_dashboard_chatbot/complaints_domain_guidelines.md` as domain context. Full details are in `docs/stage3_dashboard_chatbot/complaints_api_contract.md`.
 
 ## 6. Run and check
 
