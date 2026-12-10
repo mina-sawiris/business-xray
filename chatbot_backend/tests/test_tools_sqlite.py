@@ -47,10 +47,14 @@ def make_fetch(extra_rows=()):
     return fetch_all, seen
 
 
+SCHEMA = {"v_review_problems": ["review_id text", "seller_id text", "score integer", "text text"],
+          "v_problem_catalog": ["problem_id integer", "problem_name text", "category text"]}
+
+
 class ToolsTests(unittest.TestCase):
     def setUp(self):
         self.fetch, self.seen = make_fetch()
-        self.tb = Toolbox(self.fetch, max_rows=5)
+        self.tb = Toolbox(self.fetch, max_rows=5, run_sql=lambda sql: self.fetch(sql, None), sql_tables=SCHEMA)
 
     def test_summary_by_category_counts_and_percentages(self):
         res = self.tb.get_problem_summary()
@@ -95,12 +99,20 @@ class ToolsTests(unittest.TestCase):
     def test_forced_seller_overrides_model_choice_and_disables_free_sql(self):
         tb = Toolbox(self.fetch, forced_seller_id="S1")
         self.assertEqual(tb.get_problem_summary(seller_id="S2")["total_analyzed_comments"], 4)
-        self.assertNotIn("run_sql", tb.registry())
+        tb = Toolbox(self.fetch, forced_seller_id="S1", run_sql=lambda sql: [], sql_tables=SCHEMA)
+        self.assertNotIn("query_database", tb.registry())
         names = [s["function"]["name"] for s in tb.schemas()]
-        self.assertNotIn("run_sql", names)
+        self.assertNotIn("query_database", names)
         for s in tb.schemas():
             self.assertNotIn("seller_id", s["function"]["parameters"]["properties"])
-        self.assertIn("run_sql", self.tb.registry())
+        self.assertIn("query_database", self.tb.registry())
+        self.assertIn("query_database", [s["function"]["name"] for s in self.tb.schemas()])
+
+    def test_query_database_needs_a_runner_and_a_schema(self):
+        self.assertNotIn("query_database", Toolbox(self.fetch).registry())
+        self.assertNotIn("query_database", Toolbox(self.fetch, run_sql=lambda sql: []).registry())
+        with self.assertRaises(ToolError):
+            Toolbox(self.fetch).query_database("SELECT 1")
 
     def test_examples_most_typical_order_nulls_last_and_clamp(self):
         res = self.tb.get_examples(category="Late / not received", n=99)
@@ -128,14 +140,23 @@ class ToolsTests(unittest.TestCase):
         self.assertEqual([p["problem_id"] for p in self.tb.list_problems(category="damaged")["problems"]], [1])
         self.assertEqual(len(self.tb.list_problems()["problems"]), 3)
 
-    def test_run_sql_ok_truncation_and_rejection(self):
-        res = self.tb.run_sql("SELECT review_id FROM v_review_problems ORDER BY review_id;")
-        self.assertEqual((res["row_count"], res["truncated"], len(res["rows"])), (5, True, 5))
-        res = self.tb.run_sql("SELECT COUNT(*) AS c FROM v_review_problems WHERE text LIKE '%never%'")
-        self.assertEqual((res["rows"], res["truncated"]), ([{"c": 2}], False))
-        for bad in ["DELETE FROM v_review_problems", "SELECT * FROM sqlite_master", "SELECT 1; SELECT 2"]:
+    def test_query_database_ok_truncation_and_rejection(self):
+        res = self.tb.query_database("SELECT review_id FROM v_review_problems ORDER BY review_id;")
+        self.assertEqual((res["columns"], res["row_count"], res["truncated"]), (["review_id"], 5, True))
+        self.assertEqual(res["rows"][0], ["r1"])
+        res = self.tb.query_database("SELECT COUNT(*) AS c FROM v_review_problems WHERE text LIKE '%never%'")
+        self.assertEqual((res["columns"], res["rows"], res["truncated"]), (["c"], [[2]], False))
+        for bad in ["DELETE FROM v_review_problems", "SELECT * FROM sqlite_master", "SELECT 1; SELECT 2",
+                    "SELECT * FROM orders"]:                    # orders is not in this role's schema
             with self.assertRaises(ToolError):
-                self.tb.run_sql(bad)
+                self.tb.query_database(bad)
+
+    def test_query_database_answers_seller_questions(self):
+        res = self.tb.query_database(
+            "SELECT seller_id, COUNT(*) AS complaints FROM v_review_problems "
+            "WHERE problem_name = 'Not received' AND seller_id IS NOT NULL "
+            "GROUP BY seller_id ORDER BY complaints DESC, seller_id")
+        self.assertEqual(res["rows"], [["S1", 3], ["S2", 1]])
 
     def test_bad_inputs(self):
         for call in (lambda: self.tb.get_problem_summary(group_by="seller"),

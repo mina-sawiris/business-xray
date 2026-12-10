@@ -6,7 +6,7 @@ This standalone FastAPI service accepts POST /chat with a message and optional h
 
 1. As the database owner, run sql/02_views.sql in the Neon SQL Editor. It reads public.order_reviews, public.complaint_topics and public.order_items. Both views retain diagnostic categories so analytical coverage can be measured.
 2. With the existing xray_agent login, run the following as the view owner: `GRANT SELECT ON public.v_problem_catalog, public.v_review_problems TO xray_agent;`
-3. Reuse the server-side AGENT_DATABASE_URL for the fixed reporting tools. Optionally, a separate CHATBOT_DATABASE_URL for the restricted two-view role from sql/01_readonly_role.sql takes precedence and enables model-written SQL outside seller-scoped chats.
+3. Reuse the server-side AGENT_DATABASE_URL (the read-only xray_agent role) for all tools. Optionally, a separate CHATBOT_DATABASE_URL takes precedence, for example the restricted two-view role from sql/01_readonly_role.sql.
 4. Check the saved run in Neon:
 
 ~~~sql
@@ -19,6 +19,16 @@ FROM public.v_review_problems;
 ~~~
 
 The saved run contains 10,723 analyzed comments, 3,315 unclassified and 4,636 named. Named rankings exclude mixed and nonspecific topics. The leading named category is Delivery with 2,186 comments. Date filters in this backend use review creation date.
+
+## How the chatbot queries the database
+
+The model never connects to the database itself. It calls tools, and the backend runs the SQL:
+
+- **Fixed reporting tools** (`get_problem_summary`, `get_examples`, `get_trend`, `list_problems`) run SQL written in `app/tools.py`, with values passed as parameters. Dashboard filters are enforced in code for these tools (`page_reader` in `app/main.py`).
+- **`query_database`** runs one SELECT written by the model, for any question the fixed tools cannot answer (which sellers have a problem, sales, products, payments, customers, delivery outcomes, ...). The system prompt lists the approved tables (`app/schema.py`) with their live columns, so the model only sees tables the connected role can read. Each query is checked by `app/sql_validator.py` (sqlglot: one SELECT, approved tables only, no unknown functions), wrapped with a row limit and run read-only with a statement timeout. Database errors go back to the model so it can fix the query. The model is told to add the dashboard filters to its SQL; the website shows each query under the answer ("Show SQL").
+- `query_database` is off in seller-scoped chats (`seller_id`), because a free query could read other sellers' data.
+
+The security boundary is the database role: xray_agent must be read-only, with SELECT on the approved tables only. Check it from the repository root with `python -m src.agent.text_to_sql.check_access`.
 
 ## Local setup on Windows
 
@@ -49,6 +59,6 @@ Expect Delivery (2,186 out of 4,636) for the saved run. For hosting, place the s
 
 ## Verification and scope
 
-Run python -m unittest discover -s tests -t . from this directory. Tests cover the agent loop with a simulated model, query validation, and ranking logic against SQLite fixtures. Use the live smoke test above after configuring Azure and Neon.
+Run python -m unittest discover -s tests -t . from this directory. Tests cover the agent loop with a simulated model, SQL validation, query_database and ranking logic against SQLite fixtures, and how database errors reach the model. Use the live smoke test above after configuring Azure and Neon.
 
-This branch supplies the complaints backend and a sample client. Website integration, hosted web search and delivery-specific tools are separate work. A seller ID supplied by a browser is a filter, not an authenticated identity.
+The website's Complaints page uses this backend through `/api/chat` (see `vercel.json`). A seller ID supplied by a browser is a filter, not an authenticated identity.

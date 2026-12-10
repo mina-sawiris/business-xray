@@ -15,13 +15,13 @@ function suggestions({ category, problem }) {
   const subject = problem ?? category
   if (subject) return [
     `What are customers saying about ${subject}?`,
+    `Which sellers have the most ${subject} complaints?`,
     `Is ${subject} getting better or worse over time?`,
-    `Show me real review quotes about ${subject}.`,
   ]
   return [
     'What are the top named complaint categories?',
-    'Which complaints grew the most recently?',
-    'Show me real customer quotes about the biggest complaint.',
+    'Which sellers have the most named complaints?',
+    'How are late deliveries linked to complaints?',
   ]
 }
 
@@ -105,6 +105,10 @@ function Message({ turn }) {
     <div className="bubble" dir="auto">
       <Markdown text={turn.content} />
       {turn.lookups > 0 && <small className="chatMeta">Based on {turn.lookups} database {turn.lookups === 1 ? 'lookup' : 'lookups'}</small>}
+      {turn.queries?.length > 0 && <details className="chatSql">
+        <summary>Show SQL{turn.queries.length > 1 ? ` (${turn.queries.length} queries)` : ''}</summary>
+        {turn.queries.map((sql, i) => <pre key={i} dir="ltr"><code>{sql}</code></pre>)}
+      </details>}
     </div>
   </div>
 }
@@ -182,8 +186,10 @@ export default function ComplaintChat({ filters, selection }) {
       if (!response.ok) throw new Error(response.status === 429 ? 'Please wait a minute and try again.' : 'The assistant could not answer. Please retry.')
       const data = await response.json()
       if (!data.answer) throw new Error('The assistant returned an empty answer.')
-      const lookups = Array.isArray(data.tool_calls) ? data.tool_calls.filter(call => call.ok).length : 0
-      setTurns(previous => [...previous, { role: 'assistant', content: data.answer, lookups }])
+      const calls = Array.isArray(data.tool_calls) ? data.tool_calls.filter(call => call.ok) : []
+      const queries = calls.filter(call => call.name === 'query_database' && typeof call.arguments?.query === 'string')
+        .map(call => call.arguments.query.trim())
+      setTurns(previous => [...previous, { role: 'assistant', content: data.answer, lookups: calls.length, queries }])
     } catch (err) {
       if (!controller.signal.aborted) {
         setError(err.message)
@@ -232,7 +238,7 @@ export default function ComplaintChat({ filters, selection }) {
       {turns.length === 0 && <div className="chatEmpty">
         <span className="chatAvatar large" aria-hidden="true"><Spark size={22} /></span>
         <h3>Ask about these complaints</h3>
-        <p>I answer from the analysed 1–2 star reviews, using the filters shown above, and quote real customers as evidence.</p>
+        <p>I answer from the marketplace database: complaints, sellers, orders, products and deliveries. I use the filters above and quote real customers as evidence.</p>
         <div className="chatSuggestions">{suggestions(selection).map(text =>
           <button type="button" key={text} onClick={() => ask(text)} disabled={busy}>{text}</button>)}</div>
       </div>}

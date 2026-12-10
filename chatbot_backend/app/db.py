@@ -6,7 +6,7 @@ import psycopg2
 from psycopg2.extras import RealDictCursor
 
 from .config import load_settings
-from .errors import ReportingError
+from .errors import ReportingError, ToolError
 
 
 @lru_cache(maxsize=1)
@@ -32,7 +32,13 @@ def connection_error(exc, key):
     return f"Neon connection failed using {key}. Verify that the endpoint is active and accepts this deployment."
 
 
-def fetch_all(sql, params=None):
+def run_model_sql(sql):
+    """Run model-written SQL. Query errors go back to the model as ToolError so it can fix the query;
+    connection problems still raise ReportingError."""
+    return fetch_all(sql, None, model_sql=True)
+
+
+def fetch_all(sql, params=None, *, model_sql=False):
     settings = _settings()
     key = "CHATBOT_DATABASE_URL" if settings.allow_custom_sql else "AGENT_DATABASE_URL"
     url = settings.database_url.strip()
@@ -51,6 +57,11 @@ def fetch_all(sql, params=None):
                 cur.execute(sql, params)
                 return cur.fetchall()
         except psycopg2.Error as exc:
+            if model_sql and exc.pgcode:
+                if exc.pgcode == "57014":
+                    raise ToolError("The query timed out. Simplify it or filter it more.") from None
+                first_line = (getattr(exc.diag, "message_primary", None) or str(exc)).strip().splitlines()[0]
+                raise ToolError(f"Database error: {first_line}") from None
             detail = {
                 "42P01": "A required reporting view or table is missing in the connected Neon database.",
                 "42501": "The chatbot database role lacks access to a required reporting view or table.",

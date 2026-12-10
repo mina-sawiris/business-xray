@@ -24,6 +24,7 @@ from .agent import run_agent
 from .config import load_settings
 from .prompts import build_system_prompt
 from .safety import RateLimiter, sanitize_history
+from .schema import load_schema, schema_prompt
 from .tools import Toolbox
 
 logging.basicConfig(level=logging.INFO)
@@ -45,6 +46,22 @@ def get_categories() -> List[str]:
             except Exception:
                 log.exception("Could not load categories")
         return list(_cat_cache["value"])
+
+
+_schema_lock = threading.Lock()
+_schema_cache: Dict[str, Any] = {"at": 0.0, "value": {}}
+
+
+def get_schema() -> Dict[str, List[str]]:
+    """Tables and columns query_database may use, refreshed every 5 minutes. Empty (tool off) on failure."""
+    with _schema_lock:
+        if time.time() - _schema_cache["at"] > 300:
+            try:
+                _schema_cache["value"] = load_schema(db.fetch_all)
+                _schema_cache["at"] = time.time()
+            except Exception:
+                log.exception("Could not load the database schema")
+        return dict(_schema_cache["value"])
 
 
 @asynccontextmanager
@@ -133,7 +150,7 @@ def health() -> Dict[str, str]:
 def check_reporting():
     """Exercise both views and the actual overview tool without an Azure model call."""
     try:
-        toolbox = Toolbox(db.fetch_all, allow_custom_sql=False)
+        toolbox = Toolbox(db.fetch_all)
         toolbox.list_categories()
         toolbox.get_problem_summary(top_n=1)
     except db.ReportingError as exc:
@@ -149,15 +166,22 @@ def chat(req: ChatRequest, request: Request) -> Dict[str, Any]:
         raise HTTPException(status_code=429, detail="Too many requests. Please wait a minute.")
 
     reader = page_reader(req.filters) if req.filters else db.fetch_all
+    schema = {} if req.seller_id else get_schema()
     toolbox = Toolbox(reader, max_rows=settings.max_rows, forced_seller_id=req.seller_id,
-                      allow_custom_sql=settings.allow_custom_sql and req.filters is None)
+                      run_sql=db.run_model_sql, sql_tables=schema)
+    page_filters = req.filters.model_dump_json(exclude_none=True) if req.filters else "{}"
+    filter_note = ""
+    if page_filters != "{}":
+        filter_note = ("\nDashboard filters: " + page_filters + ". The fixed reporting tools already apply them. "
+                       "query_database does NOT: add them to your SQL yourself (see DASHBOARD FILTERS), unless "
+                       "the user asks about the whole dataset.")
     try:
         result = run_agent(
             request.app.state.client,
             model=settings.llm_model,
-            system_prompt=build_system_prompt(get_categories(), req.seller_id) +
-            ("\nDashboard filters already applied by the database: " + req.filters.model_dump_json(exclude_none=True)
-             if req.filters else ""),
+            system_prompt=build_system_prompt(get_categories(), req.seller_id,
+                                              schema_prompt(schema) if toolbox.allow_custom_sql else None)
+            + filter_note,
             history=sanitize_history(req.history),
             user_message=req.message,
             registry=toolbox.registry(),
