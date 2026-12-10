@@ -17,6 +17,8 @@ Business X-Ray links what customers *say* in their reviews with what the order r
 ![BERTopic](https://img.shields.io/badge/NLP-BERTopic_·_RoBERTa-f7931e)
 ![Vercel](https://img.shields.io/badge/Deployed_on-Vercel-000000?logo=vercel&logoColor=white)
 
+### 🔗 Live: [business-xray-1.vercel.app](https://business-xray-1.vercel.app/)
+
 Graduation project · Digital Egypt Pioneers Initiative (DEPI) × AMIT
 
 ![Delivery analytics page](docs/images/dashboard_delivery.png)
@@ -28,7 +30,9 @@ Graduation project · Digital Egypt Pioneers Initiative (DEPI) × AMIT
 - [What Business X-Ray does](#what-business-x-ray-does)
 - [Key findings](#key-findings)
 - [The dashboard](#the-dashboard)
+- [How the system works](#how-the-system-works)
 - [The AI assistant](#the-ai-assistant)
+- [Database and ERD](#database-and-erd)
 - [Architecture](#architecture)
 - [Methods and results](#methods-and-results)
 - [Dataset](#dataset)
@@ -81,6 +85,53 @@ On the Olist marketplace, 11.5% of reviews are 1 star. Orders delivered 8 or mor
 </tr>
 </table>
 
+## How the system works
+The whole product runs on **one domain on Vercel**. Vercel sends each request to one of three services, and both API services read from the same **Neon PostgreSQL** database, each with its own database user.
+
+```mermaid
+flowchart TB
+    U["User's browser"] -->|"business-xray-1.vercel.app"| V{"Vercel routing<br/>vercel.json"}
+    V -->|"/api/chat"| CB["chatbot service<br/>FastAPI · chatbot_backend/"]
+    V -->|"/api/*"| BE["backend service<br/>FastAPI · src/app.py"]
+    V -->|"everything else"| FE["frontend service<br/>React 19 + Vite build"]
+    FE -.->|"the page calls /api/... on the same domain"| V
+    BE -->|"DATABASE_URL · neondb_owner<br/>fixed, parametrized queries"| DB[("Neon PostgreSQL")]
+    CB -->|"AGENT_DATABASE_URL · xray_agent<br/>read-only session, 8 s timeout"| DB
+    CB <-->|"prompt, tool calls, answer"| AI["Azure OpenAI<br/>gpt-4.1-mini"]
+    L["Loaders run by the team<br/>src/data · src/db"] -->|"neondb_owner<br/>create tables, load data"| DB
+```
+
+### Frontend: React + Vite (`frontend/`)
+- A single-page app with three pages picked by the URL hash: `#overview`, `#complaints`, `#delivery` (`App.jsx` → `pages/`).
+- Each page reads JSON from the dashboard API with `api.js` (same domain, so no CORS setup). The year and complaint filters go into the query string.
+- `components/AiChat.jsx` is the assistant panel. It posts the question, the chat history, the page name and the page filters to `/api/chat`. The "Investigate with AI" and "Ask AI" buttons open it with a ready question through a browser event (`xray:investigate`).
+- Vite builds static files, and Vercel serves them.
+
+### Backend: FastAPI (`src/`)
+Read-only `GET` endpoints. FastAPI checks every parameter (year range, allowed values), and the SQL uses bound parameters, never pasted text.
+
+| Endpoint | Returns | Page |
+|---|---|---|
+| `/api/years` | Purchase years for the filter | Overview, Delivery |
+| `/api/commerce`, `/api/orders/monthly` | Sales, orders, average order value, monthly orders | Overview |
+| `/api/categories/performance` | Orders, late rate and rating per category | Overview, Delivery |
+| `/api/delivery` | Late rate, delays, handoff, monthly trend, rating by delay, states | Delivery |
+| `/api/reviews/examples` | Translated reviews from late orders | Delivery |
+| `/api/complaints/filters`, `/summary`, `/categories`, `/topics`, `/trend`, `/reviews` | Complaint funnel, categories, topics, trend and the original reviews | Complaints |
+
+### Database: Neon PostgreSQL, two users
+| User | Can do | Used by |
+|---|---|---|
+| `neondb_owner` | Owns every table and view: create, load, change | The data loaders and SQL scripts; the dashboard API (`DATABASE_URL`), which only runs fixed queries |
+| `xray_agent` | `SELECT` only, on the approved tables and views | The AI assistant (`AGENT_DATABASE_URL`). Its sessions are also opened read-only |
+
+The assistant is the only part where a model writes SQL, so it gets a user that cannot change anything. Even a bad or tricked query can only read.
+
+### One request from start to finish
+**Dashboard:** the user picks 2018 on the Delivery page → React calls `/api/delivery?year=2018` → Vercel sends it to the backend service → FastAPI checks the year and queries `order_delivery` as `neondb_owner` → JSON → React draws the cards and charts.
+
+**AI assistant:** the user clicks "Ask AI" on a state row → the panel opens with the question → `POST /api/chat` with the page (`delivery`) and the filters → Vercel sends it to the chatbot service → it builds the system prompt (rules, page focus, live table list) and calls gpt-4.1-mini → the model asks for a tool such as `late_rate_by` → the service runs the SQL as `xray_agent` and returns the rows to the model → the model writes the answer with its numbers and their base → the panel shows it.
+
 ## The AI assistant
 ![AI assistant answering a delivery question](docs/images/ai_assistant.png)
 
@@ -121,6 +172,174 @@ sequenceDiagram
 - The question, history and tool output sizes are capped, and requests are rate limited.
 
 More detail: [chatbot_backend/README.md](chatbot_backend/README.md).
+
+## Database and ERD
+Nine cleaned Olist tables (Stage 1) plus the Stage 2 results: `order_delivery` (one row per order), `delivery_summary`, `complaint_topics`, and the translation and topic columns added to `order_reviews`. Solid lines are enforced foreign keys. Dotted lines join on the zip prefix without a foreign key, because some prefixes have no geolocation row.
+
+```mermaid
+erDiagram
+    customers ||--o{ orders : "places"
+    orders ||--o{ order_items : "contains"
+    orders ||--o{ order_payments : "paid by"
+    orders ||--o| order_reviews : "reviewed in"
+    orders ||--|| order_delivery : "delivery outcome"
+    products ||--o{ order_items : "sold as"
+    sellers ||--o{ order_items : "ships"
+    product_category_translation ||--o{ products : "names category"
+    complaint_topics |o--o{ order_reviews : "topic of"
+    geolocation |o..o{ customers : "zip prefix"
+    geolocation |o..o{ sellers : "zip prefix"
+    customers {
+        text customer_id PK
+        text customer_unique_id
+        varchar customer_zip_code_prefix
+        text customer_city
+        char customer_state
+    }
+    orders {
+        text order_id PK
+        text customer_id FK
+        text order_status
+        timestamp order_purchase_timestamp
+        timestamp order_approved_at
+        timestamp order_delivered_carrier_date
+        timestamp order_delivered_customer_date
+        timestamp order_estimated_delivery_date
+        boolean flag_carrier_before_approval
+        boolean flag_delivery_before_carrier
+        boolean flag_delivered_missing_customer_date
+        boolean flag_delivered_missing_carrier_date
+        boolean flag_undelivered_has_customer_date
+        boolean has_timestamp_issue
+    }
+    order_items {
+        text order_id PK,FK
+        integer order_item_id PK
+        text product_id FK
+        text seller_id FK
+        timestamp shipping_limit_date
+        numeric price
+        numeric freight_value
+        boolean flag_shipping_limit_outlier
+    }
+    order_payments {
+        text order_id PK,FK
+        integer payment_sequential PK
+        text payment_type
+        integer payment_installments
+        numeric payment_value
+        boolean flag_invalid_payment
+    }
+    order_reviews {
+        text order_id PK,FK
+        text review_id
+        smallint review_score
+        text review_comment_title
+        text review_comment_message
+        timestamp review_creation_date
+        timestamp review_answer_timestamp
+        boolean has_comment
+        boolean flag_review_before_purchase
+        text review_comment_title_en
+        text review_comment_message_en
+        text translation_status
+        integer source_row
+        text analysis_status
+        integer problem_id FK
+        double topic_probability
+    }
+    products {
+        text product_id PK
+        text product_category_name FK
+        text product_category_name_english
+        numeric product_name_length
+        numeric product_description_length
+        numeric product_photos_qty
+        numeric product_weight_g
+        numeric product_length_cm
+        numeric product_height_cm
+        numeric product_width_cm
+        boolean flag_missing_dimensions
+    }
+    product_category_translation {
+        text product_category_name PK
+        text product_category_name_english
+    }
+    sellers {
+        text seller_id PK
+        varchar seller_zip_code_prefix
+        text seller_city
+        char seller_state
+    }
+    geolocation {
+        varchar geolocation_zip_code_prefix PK
+        double geolocation_lat
+        double geolocation_lng
+        text geolocation_city
+        char geolocation_state
+        integer n_points
+    }
+    order_delivery {
+        text order_id PK,FK
+        text order_status
+        char purchase_month
+        timestamp order_purchase_timestamp
+        timestamp order_delivered_carrier_date
+        timestamp order_delivered_customer_date
+        timestamp order_estimated_delivery_date
+        text delivery_outcome
+        text delivery_unknown_reason
+        integer delay_days
+        text delay_bucket
+        numeric days_to_deliver
+        smallint n_sellers
+        timestamp shipping_limit_date
+        text handoff_status
+        text handoff_unknown_reason
+        numeric handoff_delay_days
+        boolean flag_delivered_no_customer_date
+        boolean flag_delivered_no_carrier_date
+        boolean flag_not_delivered_has_customer_date
+        boolean flag_delivery_before_carrier
+        boolean flag_carrier_before_approval
+        boolean flag_carrier_before_purchase
+        boolean flag_delivery_before_approval
+        boolean flag_deadline_outlier
+        boolean has_date_issue
+        text date_issues
+    }
+    delivery_summary {
+        text section PK
+        text metric PK
+        integer orders
+        integer denominator
+        double share
+        text definition
+    }
+    complaint_topics {
+        integer problem_id PK
+        text problem_name
+        text category
+        text bertopic_keywords
+        integer n_negative_comments
+        numeric pct_of_negative_comments
+        numeric pct_of_classified_comments
+        numeric avg_score
+        numeric pct_1_star
+        text sample_reviews
+    }
+```
+
+**Views**
+
+| View | Built from | What it gives |
+|---|---|---|
+| `order_metrics` | `orders`, `order_items`, `order_reviews` | One row per order: sale flag, item value, freight, review score, delay and delivery days (dashboard API) |
+| `dashboard_kpis` | `order_metrics` | The six Stage 1 KPI cards |
+| `v_problem_catalog` | `complaint_topics` | Topic names and categories (AI assistant) |
+| `v_review_problems` | `order_reviews`, `complaint_topics`, `order_items` | Each review with its topic, date, score and seller (AI assistant) |
+
+Column meanings: [data dictionary](docs/stage1_data_preparation/data_dictionary.md). Stage 1 ERD notes and safe joins: [erd.md](docs/stage1_data_preparation/erd.md).
 
 ## Architecture
 ```mermaid
@@ -279,10 +498,10 @@ business-xray/
 | Service | Folder | Routes | Environment |
 |---|---|---|---|
 | `frontend` | `frontend/` | everything else | none |
-| `backend` | `src/` (`app:app`) | `/api/*` | `DATABASE_URL` |
-| `chatbot` | `chatbot_backend/` (`app.main:app`) | `/api/chat` | `AGENT_DATABASE_URL`, `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL` |
+| `backend` | `src/` (`app:app`) | `/api/*` | `DATABASE_URL` (Neon, `neondb_owner`) |
+| `chatbot` | `chatbot_backend/` (`app.main:app`) | `/api/chat` | `AGENT_DATABASE_URL` (Neon, `xray_agent`), `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL` |
 
-Credentials live only in the Vercel environment and in local `.env` files, which Git ignores.
+Every push to GitHub builds the three services: `main` goes to production, other branches get a preview URL. Credentials live only in the Vercel environment and in local `.env` files, which Git ignores.
 
 ## Limitations
 - Reviews were machine-translated, and topics were grouped by text similarity, so complaint counts are approximate. 43.2% of analysed reviews fall in a named complaint; the rest are unclassified or too general to name.
