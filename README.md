@@ -19,7 +19,7 @@ Business X-Ray links what customers *say* in their reviews with what the order r
 
 ### 🔗 Live: [business-xray-1.vercel.app](https://business-xray-1.vercel.app/)
 
-Graduation project · Digital Egypt Pioneers Initiative (DEPI) × AMIT
+Graduation project · Digital Egypt Pioneers Initiative (DEPI)
 
 ![Delivery analytics page](docs/images/dashboard_delivery.png)
 
