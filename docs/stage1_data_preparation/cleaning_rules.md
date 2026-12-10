@@ -2,11 +2,11 @@
 
 **Owner:** Heba (Data Cleaning & Preprocessing)
 **Coordinated with:** Neamat (keys/grains), Youssef (schema/loader), Shahd (KPIs)
-**Implemented by:** `src/data/clean.py` (rule IDs below match the script and `docs/cleaning_log.md`)
-**Evidence:** `docs/audit_report.md` (produced by `src/data/audit.py` on the raw files)
+**Implemented by:** `src/data/clean.py` (rule IDs below match the script and `docs/stage1_data_preparation/cleaning_log.md`)
+**Evidence:** `docs/stage1_data_preparation/audit_report.md` (produced by `src/data/audit.py` on the raw files)
 
 > **Status: DRAFT for team review.** Counts marked *(audit)* come from the raw-data audit. Final counts
-> after cleaning are generated in `docs/cleaning_log.md` every time `clean.py` runs. Section 6 lists the
+> after cleaning are generated in `docs/stage1_data_preparation/cleaning_log.md` every time `clean.py` runs. Section 6 lists the
 > decisions that need a teammate's confirmation.
 
 ---
@@ -18,7 +18,7 @@
 3. **Flag, don't delete, when a value is suspicious but possible.** Flags are boolean `flag_*` columns so analysts can choose to include or exclude them.
 4. **Don't invent data.** Missing values stay NULL (no imputation), except the explicit placeholder `unknown` for missing product categories.
 5. **Review text is kept as written.** Only leading/trailing spaces are trimmed. Language, spelling and punctuation are untouched because Stage 2 (NLP) needs the original wording.
-6. **Repeatable.** Same raw input gives the same output. Each run rewrites `docs/cleaning_log.md` with rows affected per rule and sanity-check results.
+6. **Repeatable.** Same raw input gives the same output. Each run rewrites `docs/stage1_data_preparation/cleaning_log.md` with rows affected per rule and sanity-check results.
 
 ## 2. Decision vocabulary
 

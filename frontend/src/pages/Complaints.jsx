@@ -1,6 +1,7 @@
-import AiChat from './AiChat.jsx'
 import { useEffect, useState } from 'react'
-import './complaints.css'
+
+import AiChat from '../components/AiChat.jsx'
+import '../styles/complaints.css'
 
 const number = new Intl.NumberFormat('en-US')
 const percent = new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 1 })
@@ -19,7 +20,7 @@ function useResult(read, path) {
   return path && state?.path === path ? state : null
 }
 
-// The chatbot (Mina) listens for this event. The payload is documented in docs/complaints_api_contract.md.
+// The chatbot (Mina) listens for this event. The payload is documented in docs/stage3_dashboard_chatbot/complaints_api_contract.md.
 function investigate(filters, selection, question) {
   window.dispatchEvent(new CustomEvent('xray:investigate', {
     detail: { page: 'complaints', filters, selection, question,

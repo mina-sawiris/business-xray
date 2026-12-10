@@ -8,7 +8,7 @@ Design
 * KPI / chart functions take the base table (or tables) and return numbers or DataFrames.
   The Streamlit app should only call these functions.
 
-Metric definitions (see also docs/stage1_findings.md)
+Metric definitions (see also docs/stage1_data_preparation/stage1_findings.md)
 -----------------------------------------------------
 Total Orders        : COUNT(DISTINCT order_id), every status.
 Sales order         : order with >= 1 item and status NOT in ('canceled', 'unavailable').

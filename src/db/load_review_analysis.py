@@ -1,8 +1,10 @@
 """Load a review-level CSV export into the existing Business X-Ray Neon database.
 
+Run src/db/complaint_topics.sql in the database first (it creates complaint_topics).
+
 python -m pip install "psycopg[binary]"
-python load_review_analysis.py reviews.csv          # Preview
-python load_review_analysis.py reviews.csv --apply  # Commit
+python src/db/load_review_analysis.py data/stage2/topics/reviews_with_problem_id.csv          # Preview
+python src/db/load_review_analysis.py data/stage2/topics/reviews_with_problem_id.csv --apply  # Commit
 """
 import argparse
 import csv

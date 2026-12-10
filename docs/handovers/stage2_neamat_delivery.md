@@ -6,4 +6,4 @@
 5- the results are saved in **data\stage2\delivery\order_delivery.csv** (one row per order, 99,441 rows) and **data\stage2\delivery\delivery_summary.csv** (counts with denominators).<br>
 6- main result: late delivery rate 6.77% (6,534 of 96,470 delivered orders with a delivery date). 2,971 orders have an unknown outcome.<br>
 7- the loader **src\db\load_stage2_delivery.py** creates the tables order_delivery and delivery_summary and can run twice without duplicating orders. Run it with: python -m src.db.load_stage2_delivery<br>
-8- details and key numbers are in **docs\stage2_delivery_handoff.md**.<br>
+8- details and key numbers are in **docs/stage2_analysis/delivery_outcomes.md**.<br>

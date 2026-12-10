@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
-import './chat.css'
+import '../styles/chat.css'
 
 const LABELS = { year: 'Purchased', score: 'Rating', delivery: 'Delivery', state: 'State', category: 'Category', problem: 'Topic' }
 const FORMAT = { score: v => v + (v === '1' ? ' star' : ' stars'), delivery: v => v.replace('_', ' ') }

@@ -1,12 +1,12 @@
-# Business X-Ray complaints chatbot
+# Business X-Ray AI assistant (chatbot service)
 
-This standalone FastAPI service accepts POST /chat with a message and optional history, page (complaints or delivery), filters and seller_id. It uses Azure OpenAI Chat Completions to call Neon reporting tools. The React component in frontend_example illustrates the request contract. The existing website and its Vercel entry point are separate.
+This standalone FastAPI service accepts POST /chat with a message and optional history, page (complaints or delivery), filters and seller_id. It uses Azure OpenAI Chat Completions to call Neon reporting tools. The website's chat panel is `frontend/src/components/AiChat.jsx`. On Vercel this folder is the `chatbot` service, and `vercel.json` routes `/api/chat` to it.
 
 ## Neon setup
 
 1. As the database owner, run sql/02_views.sql in the Neon SQL Editor. It reads public.order_reviews, public.complaint_topics and public.order_items. Both views retain diagnostic categories so analytical coverage can be measured.
-2. With the existing xray_agent login, run the following as the view owner: `GRANT SELECT ON public.v_problem_catalog, public.v_review_problems TO xray_agent;`
-3. Reuse the server-side AGENT_DATABASE_URL (the read-only xray_agent role) for all tools. Optionally, a separate CHATBOT_DATABASE_URL takes precedence, for example the restricted two-view role from sql/01_readonly_role.sql.
+2. As the owner, give the read-only xray_agent login SELECT on the two views and on the tables the delivery tools and `query_database` read: `GRANT SELECT ON public.v_problem_catalog, public.v_review_problems, public.orders, public.order_items, public.order_reviews, public.customers, public.sellers, public.products, public.order_payments, public.product_category_translation, public.geolocation, public.order_delivery, public.delivery_summary, public.complaint_topics TO xray_agent;`
+3. Use the server-side AGENT_DATABASE_URL (the read-only xray_agent role) for all tools. A CHATBOT_DATABASE_URL, if set, takes precedence. Do not point it at the two-view role from sql/01_readonly_role.sql: with only the views, the delivery tools and `query_database` cannot read their tables.
 4. Check the saved run in Neon:
 
 ~~~sql
@@ -50,7 +50,7 @@ Fill the server-side .env file:
 | LLM_MODEL | Actual deployment name, currently gpt-4.1-mini |
 | ALLOWED_ORIGINS | Frontend origin if hosted separately. Local Vite origins are preconfigured. |
 
-Start the backend with python -m uvicorn app.main:app --reload and open http://127.0.0.1:8000/docs. In POST /chat, choose Try it out and send:
+Start the backend with python -m uvicorn app.main:app --reload --port 8001 and open http://127.0.0.1:8001/docs. The Vite dev server sends `/api/chat` to port 8001 and the other `/api` routes to the dashboard API on 8000. In POST /chat, choose Try it out and send:
 
 ~~~json
 {"message":"What is the largest named complaint category? Include its count and the total number of named complaints."}

@@ -29,10 +29,10 @@ For example, topic `5` is **“Fewer units received than ordered”**, under **�
 
 | Start here | What to look for |
 |---|---|
-| [Final BERTopic notebook](../data/stage2/olist%20bertopic/bertopic_olist_final.ipynb) | The workflow used for the full analysis. The separate `1000` notebook was the trial |
-| [Saved run configuration](../data/stage2/olist%20bertopic/bertopic_output/run_config.json) | Exact filters, model settings, and row counts |
-| [Edited topic workbook](../data/stage2/olist%20bertopic/bertopic_output/problems_edited.xlsx) | Topic names, categories, keywords, and sample reviews |
-| [BERTopic output folder](../data/stage2/olist%20bertopic/bertopic_output) | `reviews_with_problem_id.csv` for individual assignments, `problems_clean_edited.csv` for labels, and `load_review_analysis.py` for the Neon upload |
+| [Final BERTopic notebook](../../notebooks/04_bertopic_final.ipynb) | The workflow used for the full analysis. The separate `1000` notebook was the trial |
+| [Saved run configuration](../../data/stage2/topics/run_config.json) | Exact filters, model settings, and row counts |
+| [Edited topic workbook](../../data/stage2/topics/problems_edited.xlsx) | Topic names, categories, keywords, and sample reviews |
+| [BERTopic output folder](../../data/stage2/topics) | `reviews_with_problem_id.csv` for individual assignments, `problems_clean_edited.csv` for labels, and `load_review_analysis.py` for the Neon upload |
 
 **Before rerunning:** Topic IDs belong to this saved run. A new run can assign different meanings to the same numbers. Keep the model, review assignments, and edited labels together.
 
