@@ -21,7 +21,7 @@ function suggestions({ category, problem }) {
   return [
     'What are the top named complaint categories?',
     'Which complaints grew the most recently?',
-    'How are late deliveries linked to complaints?',
+    'Show me real customer quotes about the biggest complaint.',
   ]
 }
 
