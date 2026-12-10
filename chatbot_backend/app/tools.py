@@ -261,6 +261,7 @@ class Toolbox:
             "list_problems": self.list_problems,
             "delivery_overview": self.delivery.delivery_overview,
             "late_rate_by": self.delivery.late_rate_by,
+            "seller_delivery_profile": self.delivery.seller_delivery_profile,
         }
         if self.allow_custom_sql:
             tools["query_database"] = self.query_database

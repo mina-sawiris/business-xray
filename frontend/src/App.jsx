@@ -13,6 +13,13 @@ const pct = value => value == null ? '—' : rate1.format(value)
 const days = value => value == null ? '—' : value.toFixed(1) + ' days'
 const SMALL_SAMPLE = 100
 
+// Opens the delivery assistant (AiChat) with a question ready to send.
+const askAi = question => window.dispatchEvent(new CustomEvent('xray:investigate', { detail: { page: 'delivery', question } }))
+const Spark = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+  strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" /></svg>
+const AskAi = ({ question, children }) =>
+  <button type="button" className="deliveryAsk" onClick={() => askAi(question)}><Spark />{children}</button>
+
 async function read(path, signal) {
   const response = await fetch(path, { signal })
   if (!response.ok) throw new Error('Could not load dashboard')
@@ -71,7 +78,8 @@ function LateTrend({ months, range }) {
     <h2>Late delivery rate by month</h2>
     <p>By purchase month · complete months only ({range[0]} to {range[1]})</p>
     {active ? <>
-      <p aria-live="polite"><strong>{active.month}</strong> · {pct(active.rate)} late ({number.format(active.late)} of {number.format(active.known)} delivered)</p>
+      <div className="trendHead"><p aria-live="polite"><strong>{active.month}</strong> · {pct(active.rate)} late ({number.format(active.late)} of {number.format(active.known)} delivered)</p>
+        <AskAi question={`What drove late deliveries for orders bought in ${active.month}? Compare it with other months and break it down by route and seller.`}>Ask AI about {active.month}</AskAi></div>
       <div className="trend lateTrend" role="group" aria-label="Select a month to see its late delivery rate">
         {rows.map(row => <button key={row.month} type="button" aria-pressed={row.month === active.month}
           aria-label={`${row.month}, ${pct(row.rate)} late`} onMouseEnter={() => setActiveMonth(row.month)}
@@ -102,6 +110,7 @@ function Handoff({ summary: s }) {
     {ratio != null && s.late > 0 && <p className="finding">Orders handed over late were <strong>{ratio.toFixed(1)}× as likely</strong> to arrive late.
       Of all late deliveries, {pct(share(s.late_after_late_handoff, s.late))} started with a late seller handoff and {pct(share(s.late_after_on_time_handoff, s.late))} were
       handed over on time, so their delay came after the carrier took them.</p>}
+    <AskAi question="Which sellers hand orders to the carrier late most often, and how late do those orders reach customers?">Which sellers hand over late?</AskAi>
   </section>
 }
 
@@ -137,12 +146,15 @@ function StateTable({ rows }) {
     </div>
     <p>Where the customer lives. Rates use delivered orders with a known outcome.</p>
     {rows.length ? <div className="stateScroll"><table className="stateTable">
-      <thead><tr><th scope="col">State</th><th scope="col">Delivered</th><th scope="col">Late rate</th><th scope="col">Median time</th></tr></thead>
+      <thead><tr><th scope="col">State</th><th scope="col">Delivered</th><th scope="col">Late rate</th><th scope="col">Median time</th>
+        <th scope="col"><span className="visuallyHidden">Ask AI</span></th></tr></thead>
       <tbody>{sorted.map(row => <tr key={row.state} className={row.known < SMALL_SAMPLE ? 'smallSample' : undefined}>
         <th scope="row">{row.state}{row.known < SMALL_SAMPLE && <sup aria-label="small sample">*</sup>}</th>
         <td>{number.format(row.known)}</td>
         <td><span className="rateCell"><span className="rankTrack" aria-hidden="true"><i style={{ width: (100 * (row.rate ?? 0) / peak) + '%' }} /></span>{pct(row.rate)}</span></td>
         <td>{days(row.median_days)}</td>
+        <td><button type="button" className="rowAsk" title={`Ask AI about ${row.state}`} aria-label={`Ask AI about deliveries to ${row.state}`}
+          onClick={() => askAi(`Why are ${pct(row.rate)} of deliveries to ${row.state} late? Which routes, sellers and categories drive it?`)}><Spark /></button></td>
       </tr>)}</tbody>
     </table></div> : <p>No delivered orders in this period.</p>}
     {small && <p className="tableNote">* Fewer than {SMALL_SAMPLE} delivered orders: the rate is unstable.</p>}
